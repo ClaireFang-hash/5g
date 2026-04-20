@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>渠道管理 - 增值阅信一期</title>
+    <link rel="stylesheet" href="https://unpkg.com/element-ui@2.15.6/lib/theme-chalk/index.css">
+    <style>
+        :root {
+            --page-bg: #f5f7fb;
+            --panel-bg: #ffffff;
+            --line: #e7ebf3;
+            --text-main: #24344d;
+            --text-sub: #6b778c;
+            --brand: #409eff;
+            --brand-light: #edf5ff;
+            --shadow: 0 8px 24px rgba(31, 45, 61, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+            background: var(--page-bg);
+            color: var(--text-main);
+        }
+
+        .layout {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 232px;
+            background: linear-gradient(180deg, #fbfcff 0%, #f1f5fb 100%);
+            border-right: 1px solid var(--line);
+            padding: 18px 14px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-logo {
+            padding: 6px 10px 18px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #183153;
+        }
+
+        .menu-block + .menu-block {
+            margin-top: 12px;
+        }
+
+        .menu-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            font-size: 14px;
+            color: #56657d;
+        }
+
+        .menu-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .menu-item {
+            display: block;
+            margin: 4px 0;
+            padding: 10px 12px;
+            font-size: 14px;
+            color: #5f6c80;
+            border-radius: 10px;
+            text-decoration: none;
+        }
+
+        .menu-item.active {
+            background: var(--brand-light);
+            color: var(--brand);
+            font-weight: 600;
+        }
+
+        .menu-item.sub-item {
+            padding-left: 28px;
+        }
+
+        /* 嵌套菜单样式 */
+        .menu-list ul {
+            list-style: none;
+            margin: 4px 0;
+            padding: 0;
+        }
+
+        .menu-list ul .menu-item {
+            font-size: 13px;
+            padding: 8px 12px 8px 32px;
+        }
+
+        .menu-list ul .menu-item.sub-item {
+            padding-left: 48px;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 24px;
+            padding: 0 24px;
+            background: rgba(255, 255, 255, 0.88);
+            border-bottom: 1px solid var(--line);
+            box-shadow: 0 4px 14px rgba(36, 52, 77, 0.04);
+            color: #52637a;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 18px 20px 24px;
+        }
+
+        .breadcrumb {
+            margin-bottom: 14px;
+            font-size: 13px;
+            color: #98a2b3;
+        }
+
+        .page-title-wrap {
+            margin-bottom: 16px;
+            padding: 4px 2px 0;
+        }
+
+        .page-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: #20314f;
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .search-panel {
+            padding: 18px 18px 4px;
+            margin-bottom: 16px;
+        }
+
+        .list-panel {
+            padding: 18px;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .filter-col-item {
+            margin-bottom: 18px;
+        }
+
+        .filter-col-middle-item {
+            display: flex;
+            align-items: center;
+        }
+
+        .table-page-search-submitButtons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding-left: 20px;
+        }
+
+        .pagination-container {
+            margin-top: 20px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        @media (max-width: 960px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .topbar {
+                justify-content: space-between;
+                padding: 0 16px;
+            }
+
+            .content {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="layout">
+                        <aside class="sidebar">
+                <div class="sidebar-logo">阅信云 · 管理后台</div>
+
+                <!-- 客户端模块 -->
+                <div class="menu-block">
+                    <div class="menu-title">
+                        <span>客户端</span>
+                        <i class="el-icon-arrow-down"></i>
+                    </div>
+                    <ul class="menu-list">
+                        <li>
+                            <span class="menu-item">增值阅信</span>
+                            <ul class="menu-list">
+                                <li><a class="menu-item" href="P01_模板管理.html">模板管理</a></li>
+                                <li><a class="menu-item" href="P03_消息发送.html">消息发送</a></li>
+                                <li><a class="menu-item" href="P04_发送记录.html">发送记录</a></li>
+                                <li><a class="menu-item" href="P05_发送任务.html">发送任务</a></li>
+                                <li>
+                                    <span class="menu-item">统计查询</span>
+                                    <ul class="menu-list">
+                                        <li><a class="menu-item sub-item" href="P06-1_发送统计.html">发送统计</a></li>
+                                        <li><a class="menu-item sub-item" href="P06-2_增值阅信模板效果统计.html">模板效果统计</a></li>
+                                    </ul>
+                                </li>
+                                <li><a class="menu-item" href="P02_域名申请.html" style="color: #909399;">域名申请</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 管理后台模块 -->
+                <div class="menu-block">
+                    <div class="menu-title">
+                        <span>管理后台</span>
+                        <i class="el-icon-arrow-down"></i>
+                    </div>
+                    <ul class="menu-list">
+                        <li><a class="menu-item" href="B01_增值阅信模板管理.html">增值阅信模板管理</a></li>
+                        <li><a class="menu-item" href="B04_发送任务.html">发送任务</a></li>
+                        <li><a class="menu-item" href="B05_发送记录.html">发送记录</a></li>
+                        <li>
+                            <span class="menu-item">统计查询</span>
+                            <ul class="menu-list">
+                                <li><a class="menu-item sub-item" href="B06-1_发送统计.html">发送统计</a></li>
+                                <li><a class="menu-item sub-item" href="B06-2_增值阅信模板效果统计.html">模板效果统计</a></li>
+                            </ul>
+                        </li>
+                        <li><a class="menu-item" href="B07_短链生成明细.html">短链生成明细</a></li>
+                        <li><a class="menu-item" href="B03_域名管理.html">域名管理</a></li>
+                        <li><a class="menu-item" href="B02_渠道管理.html">渠道管理</a></li>
+                    </ul>
+                </div>
+            </aside>
+
+            <main class="main">
+                <div class="topbar">
+                    <span>管理员</span>
+                    <i class="el-icon-switch-button"></i>
+                </div>
+
+                <div class="content">
+                    <div class="breadcrumb">首页 / 增值阅信 / 渠道管理</div>
+
+                    <div class="page-title-wrap">
+                        <h1 class="page-title">渠道管理</h1>
+                    </div>
+
+                    <!-- 查询条件 -->
+                    <div class="panel search-panel">
+                        <el-form :inline="true" size="small">
+                            <el-row :gutter="20">
+                                <el-col :span="6">
+                                    <el-form-item label="渠道名称">
+                                        <el-input placeholder="请输入渠道名称" v-model="queryForm.channelName" clearable></el-input>
+                                    </el-form-item>
+                                </el-col>
+                                <el-col :span="6">
+                                    <el-form-item label="渠道状态">
+                                        <el-select placeholder="请选择" v-model="queryForm.channelStatus" clearable style="width: 100%;">
+                                            <el-option label="全部" value=""></el-option>
+                                            <el-option label="启用" value="enabled"></el-option>
+                                            <el-option label="停用" value="disabled"></el-option>
+                                        </el-select>
+                                    </el-form-item>
+                                </el-col>
+                                <el-col :span="6">
+                                    <el-form-item label="接入号编码">
+                                        <el-input placeholder="请输入接入号编码" v-model="queryForm.accessCode" clearable></el-input>
+                                    </el-form-item>
+                                </el-col>
+                                <el-col :span="6" class="table-page-search-submitButtons">
+                                    <el-button type="primary" size="small" icon="el-icon-search">查询</el-button>
+                                    <el-button size="small" icon="el-icon-refresh-left">重置</el-button>
+                                </el-col>
+                            </el-row>
+                        </el-form>
+                    </div>
+
+                    <!-- 操作按钮 -->
+                    <div class="toolbar">
+                        <el-button type="primary" size="small" icon="el-icon-plus" @click="addChannel">新增</el-button>
+                    </div>
+
+                    <!-- 列表 -->
+                    <div class="panel list-panel">
+                        <el-table
+                            :data="channelList"
+                            style="width: 100%"
+                            border
+                            stripe
+                            v-loading="loading">
+                            <el-table-column prop="channelName" label="渠道名称" width="180" fixed></el-table-column>
+                            <el-table-column prop="accessCode" label="接入号编码" width="140"></el-table-column>
+                            <el-table-column prop="channelStatus" label="渠道状态" width="100">
+                                <template slot-scope="scope">
+                                    <el-tag :type="scope.row.channelStatus === '启用' ? 'success' : 'info'" size="small">
+                                        {{ scope.row.channelStatus }}
+                                    </el-tag>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="cpCode" label="cpCode" width="140" show-overflow-tooltip></el-table-column>
+                            <el-table-column prop="cpPassword" label="cpPassword" width="140" show-overflow-tooltip>
+                                <template slot-scope="scope">
+                                    <span>******</span>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="remark" label="备注" min-width="150" show-overflow-tooltip></el-table-column>
+                            <el-table-column prop="createTime" label="创建时间" width="180"></el-table-column>
+                            <el-table-column label="操作" width="180" fixed="right">
+                                <template slot-scope="scope">
+                                    <el-button type="text" size="small" @click="viewChannel(scope.row)">查看</el-button>
+                                    <el-button type="text" size="small" @click="editChannel(scope.row)">编辑</el-button>
+                                    <el-button type="text" size="small" @click="toggleStatus(scope.row)">
+                                        {{ scope.row.channelStatus === '启用' ? '停用' : '启用' }}
+                                    </el-button>
+                                </template>
+                            </el-table-column>
+                        </el-table>
+
+                        <div class="pagination-container">
+                            <el-pagination
+                                @size-change="handleSizeChange"
+                                @current-change="handleCurrentChange"
+                                :current-page="pageInfo.currentPage"
+                                :page-sizes="[10, 20, 50, 100]"
+                                :page-size="pageInfo.pageSize"
+                                layout="total, sizes, prev, pager, next, jumper"
+                                :total="pageInfo.total">
+                            </el-pagination>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/vue@2.6.14/dist/vue.js"></script>
+    <script src="https://unpkg.com/element-ui@2.15.6/lib/index.js"></script>
+    <script>
+        new Vue({
+            el: '#app',
+            data() {
+                return {
+                    loading: false,
+                    queryForm: {
+                        channelName: '',
+                        channelStatus: '',
+                        accessCode: ''
+                    },
+                    pageInfo: {
+                        currentPage: 1,
+                        pageSize: 20,
+                        total: 0
+                    },
+                    channelList: [
+                        {
+                            channelId: 'CH001',
+                            channelName: '梦网主渠道',
+                            accessCode: 'ACCESS001',
+                            channelStatus: '启用',
+                            cpCode: 'CP_CODE_MW001',
+                            cpPassword: 'password123',
+                            apiUrl: 'https://api.monyun.cn',
+                            appId: 'app_001',
+                            appSecret: 'secret_001',
+                            callbackUrl: 'https://callback.example.com',
+                            remark: '梦网主渠道配置',
+                            createTime: '2024-01-01 10:00:00'
+                        },
+                        {
+                            channelId: 'CH002',
+                            channelName: '梦网备用渠道',
+                            accessCode: 'ACCESS002',
+                            channelStatus: '启用',
+                            cpCode: 'CP_CODE_MW002',
+                            cpPassword: 'password456',
+                            apiUrl: 'https://api-backup.monyun.cn',
+                            appId: 'app_002',
+                            appSecret: 'secret_002',
+                            callbackUrl: 'https://callback-backup.example.com',
+                            remark: '梦网备用渠道配置',
+                            createTime: '2024-01-02 14:30:00'
+                        },
+                        {
+                            channelId: 'CH003',
+                            channelName: '梦网测试渠道',
+                            accessCode: 'ACCESS003',
+                            channelStatus: '停用',
+                            cpCode: 'CP_CODE_MW003',
+                            cpPassword: 'password789',
+                            apiUrl: 'https://api-test.monyun.cn',
+                            appId: 'app_003',
+                            appSecret: 'secret_003',
+                            callbackUrl: 'https://callback-test.example.com',
+                            remark: '梦网测试渠道配置',
+                            createTime: '2024-01-03 09:15:00'
+                        }
+                    ]
+                }
+            },
+            methods: {
+                addChannel() {
+                    window.location.href = 'B02-1_渠道详情编辑.html'
+                },
+                viewChannel(row) {
+                    window.location.href = `B02-1_渠道详情编辑.html?channelId=${row.channelId}&mode=view`
+                },
+                editChannel(row) {
+                    window.location.href = `B02-1_渠道详情编辑.html?channelId=${row.channelId}&mode=edit`
+                },
+                toggleStatus(row) {
+                    const action = row.channelStatus === '启用' ? '停用' : '启用'
+                    this.$confirm(`确定要${action}渠道"${row.channelName}"吗？`, '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'warning'
+                    }).then(() => {
+                        row.channelStatus = action === '启用' ? '启用' : '停用'
+                        this.$message.success(`${action}成功`)
+                    }).catch(() => {})
+                },
+                handleSizeChange(val) {
+                    this.pageInfo.pageSize = val
+                    this.loadData()
+                },
+                handleCurrentChange(val) {
+                    this.pageInfo.currentPage = val
+                    this.loadData()
+                },
+                loadData() {
+                    this.loading = true
+                    // 模拟异步加载
+                    setTimeout(() => {
+                        this.pageInfo.total = 3
+                        this.loading = false
+                    }, 500)
+                }
+            },
+            mounted() {
+                this.loadData()
+            }
+        })
+    </script>
+</body>
+</html>

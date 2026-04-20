@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>发送统计 - 增值阅信一期</title>
+    <link rel="stylesheet" href="https://unpkg.com/element-ui@2.15.6/lib/theme-chalk/index.css">
+    <style>
+        :root {
+            --page-bg: #f5f7fb;
+            --panel-bg: #ffffff;
+            --line: #e7ebf3;
+            --text-main: #24344d;
+            --text-sub: #6b778c;
+            --brand: #409eff;
+            --brand-light: #edf5ff;
+            --shadow: 0 8px 24px rgba(31, 45, 61, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+            background: var(--page-bg);
+            color: var(--text-main);
+        }
+
+        .layout {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 232px;
+            background: linear-gradient(180deg, #fbfcff 0%, #f1f5fb 100%);
+            border-right: 1px solid var(--line);
+            padding: 18px 14px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-logo {
+            padding: 6px 10px 18px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #183153;
+        }
+
+        .menu-block + .menu-block {
+            margin-top: 12px;
+        }
+
+        .menu-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            font-size: 14px;
+            color: #56657d;
+        }
+
+        .menu-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .menu-item {
+            display: block;
+            margin: 4px 0;
+            padding: 10px 12px;
+            font-size: 14px;
+            color: #5f6c80;
+            border-radius: 10px;
+            text-decoration: none;
+        }
+
+        .menu-item.active {
+            background: var(--brand-light);
+            color: var(--brand);
+            font-weight: 600;
+        }
+
+        .menu-item.sub-item {
+            padding-left: 28px;
+        }
+
+        /* 嵌套菜单样式 */
+        .menu-list ul {
+            list-style: none;
+            margin: 4px 0;
+            padding: 0;
+        }
+
+        .menu-list ul .menu-item {
+            font-size: 13px;
+            padding: 8px 12px 8px 32px;
+        }
+
+        .menu-list ul .menu-item.sub-item {
+            padding-left: 48px;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 24px;
+            padding: 0 24px;
+            background: rgba(255, 255, 255, 0.88);
+            border-bottom: 1px solid var(--line);
+            box-shadow: 0 4px 14px rgba(36, 52, 77, 0.04);
+            color: #52637a;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 18px 20px 24px;
+        }
+
+        .breadcrumb {
+            margin-bottom: 14px;
+            font-size: 13px;
+            color: #98a2b3;
+        }
+
+        .page-title-wrap {
+            margin-bottom: 16px;
+            padding: 4px 2px 0;
+        }
+
+        .page-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: #20314f;
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .search-panel {
+            padding: 18px 18px 4px;
+            margin-bottom: 16px;
+        }
+
+        .table-page-search-wrapper {
+            margin-bottom: 10px;
+        }
+
+        .table-page-search-submitButtons {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-left: 10px;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .list-panel {
+            padding: 18px;
+        }
+
+        .pagination-container {
+            margin-top: 20px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .filter-col-item {
+            margin-bottom: 12px;
+        }
+
+        .stats-tabs {
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 960px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .topbar {
+                justify-content: space-between;
+                padding: 0 16px;
+            }
+
+            .content {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="layout">
+            <aside class="sidebar">
+                <div class="sidebar-logo">阅信云 · 客户端</div>
+
+                <!-- 客户端模块 -->
+                <div class="menu-block">
+                    <div class="menu-title">
+                        <span>客户端</span>
+                        <i class="el-icon-arrow-down"></i>
+                    </div>
+                    <ul class="menu-list">
+                        <li>
+                            <span class="menu-item">增值阅信</span>
+                            <ul class="menu-list">
+                                <li><a class="menu-item" href="P01_模板管理.html">模板管理</a></li>
+                                <li><a class="menu-item" href="P03_消息发送.html">消息发送</a></li>
+                                <li><a class="menu-item" href="P04_发送记录.html">发送记录</a></li>
+                                <li><a class="menu-item" href="P05_发送任务.html">发送任务</a></li>
+                                <li>
+                                    <span class="menu-item">统计查询</span>
+                                    <ul class="menu-list">
+                                        <li><a class="menu-item sub-item active" href="P06-1_发送统计.html">发送统计</a></li>
+                                        <li><a class="menu-item sub-item" href="P06-2_增值阅信模板效果统计.html">模板效果统计</a></li>
+                                    </ul>
+                                </li>
+                                <li><a class="menu-item" href="P02_域名申请.html" style="color: #909399;">域名申请</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 管理后台模块 -->
+                <div class="menu-block">
+                    <div class="menu-title">
+                        <span>管理后台</span>
+                        <i class="el-icon-arrow-down"></i>
+                    </div>
+                    <ul class="menu-list">
+                        <li><a class="menu-item" href="B01_增值阅信模板管理.html">增值阅信模板管理</a></li>
+                        <li><a class="menu-item" href="B04_发送任务.html">发送任务</a></li>
+                        <li><a class="menu-item" href="B05_发送记录.html">发送记录</a></li>
+                        <li>
+                            <span class="menu-item">统计查询</span>
+                            <ul class="menu-list">
+                                <li><a class="menu-item sub-item" href="B06-1_发送统计.html">发送统计</a></li>
+                                <li><a class="menu-item sub-item" href="B06-2_增值阅信模板效果统计.html">模板效果统计</a></li>
+                            </ul>
+                        </li>
+                        <li><a class="menu-item" href="B07_短链生成明细.html">短链生成明细</a></li>
+                        <li><a class="menu-item" href="B03_域名管理.html">域名管理</a></li>
+                        <li><a class="menu-item" href="B02_渠道管理.html">渠道管理</a></li>
+                    </ul>
+                </div>
+            </aside>
+
+            <main class="main">
+                <div class="topbar">
+                    <span>企业用户</span>
+                    <i class="el-icon-bell"></i>
+                    <i class="el-icon-user-solid"></i>
+                </div>
+
+                <div class="content">
+                    <!-- 面包屑 -->
+                    <div class="breadcrumb">
+                        首页 / 增值阅信 / 统计查询 / 发送统计
+                    </div>
+
+                    <!-- 页面标题 -->
+                    <div class="page-title-wrap">
+                        <h1 class="page-title">发送统计</h1>
+                    </div>
+
+                    <!-- 日/月统计页签 -->
+                    <div class="stats-tabs">
+                        <el-radio-group v-model="activeTab" @change="handleTabChange">
+                            <el-radio-button label="daily">日统计</el-radio-button>
+                            <el-radio-button label="monthly">月统计</el-radio-button>
+                        </el-radio-group>
+                    </div>
+
+                    <!-- 查询面板 -->
+                    <div class="panel search-panel">
+                        <!-- 日统计查询条件 -->
+                        <el-form v-show="activeTab === 'daily'" :inline="true" size="small">
+                            <el-row :gutter="16">
+                                <el-col :xs="24" :sm="6" :md="5" :lg="4">
+                                    <div class="filter-col-item">
+                                        <el-select v-model="dailyFilters.user" placeholder="用户" clearable style="width: 100%;">
+                                            <el-option label="全部" value=""></el-option>
+                                            <el-option label="用户A" value="user1"></el-option>
+                                            <el-option label="用户B" value="user2"></el-option>
+                                        </el-select>
+                                    </div>
+                                </el-col>
+                                <el-col :xs="24" :sm="6" :md="5" :lg="4">
+                                    <div class="filter-col-item">
+                                        <el-select v-model="dailyFilters.sendType" placeholder="发送方式" clearable style="width: 100%;">
+                                            <el-option label="全部" value=""></el-option>
+                                            <el-option label="Web发送" value="web"></el-option>
+                                            <el-option label="接口发送" value="api"></el-option>
+                                        </el-select>
+                                    </div>
+                                </el-col>
+                                <el-col :xs="24" :sm="6" :md="5" :lg="4">
+                                    <div class="filter-col-item">
+                                        <el-select v-model="dailyFilters.account" placeholder="账号" clearable style="width: 100%;">
+                                            <el-option label="全部" value=""></el-option>
+                                            <el-option label="账号1" value="account1"></el-option>
+                                            <el-option label="账号2" value="account2"></el-option>
+                                        </el-select>
+                                    </div>
+                                </el-col>
+                                <el-col :xs="24" :sm="12" :md="9" :lg="8">
+                                    <div class="filter-col-item">
+                                        <el-date-picker
+                                            v-model="dailyFilters.dateRange"
+                                            type="daterange"
+                                            range-separator="至"
+                                            start-placeholder="开始日期"
+                                            end-placeholder="结束日期"
+                                            value-format="yyyy-MM-dd"
+                                            style="width: 100%;">
+                                        </el-date-picker>
+                                    </div>
+                                </el-col>
+                                <el-col :xs="24" :sm="12" :md="6" :lg="4">
+                                    <div class="table-page-search-submitButtons">
+                                        <el-button type="primary" size="small" @click="handleSearch">查询</el-button>
+                                        <el-button size="small" @click="handleReset">重置</el-button>
+                                    </div>
+                                </el-col>
+                            </el-row>
+                        </el-form>
+
+                        <!-- 月统计查询条件 -->
+                        <el-form v-show="activeTab === 'monthly'" :inline="true" size="small">
+                            <el-row :gutter="16">
+                                <el-col :xs="24" :sm="6" :md="5" :lg="4">
+                                    <div class="filter-col-item">
+                                        <el-select v-model="monthlyFilters.user" placeholder="用户" clearable style="width: 100%;">
+                                            <el-option label="全部" value=""></el-option>
+                                            <el-option label="用户A" value="user1"></el-option>
+                                            <el-option label="用户B" value="user2"></el-option>
+                                        </el-select>
+                                    </div>
+                                </el-col>
+                                <el-col :xs="24" :sm="6" :md="5" :lg="4">
+                                    <div class="filter-col-item">
+                                        <el-select v-model="monthlyFilters.sendType" placeholder="发送方式" clearable style="width: 100%;">
+                                            <el-option label="全部" value=""></el-option>
+                                            <el-option label="Web发送" value="web"></el-option>
+                                            <el-option label="接口发送" value="api"></el-option>
+                                        </el-select>
+                                    </div>
+                                </el-col>
+                                <el-col :xs="24" :sm="6" :md="5" :lg="4">
+                                    <div class="filter-col-item">
+                                        <el-select v-model="monthlyFilters.account" placeholder="账号" clearable style="width: 100%;">
+                                            <el-option label="全部" value=""></el-option>
+                                            <el-option label="账号1" value="account1"></el-option>
+                                            <el-option label="账号2" value="account2"></el-option>
+                                        </el-select>
+                                    </div>
+                                </el-col>
+                                <el-col :xs="24" :sm="12" :md="9" :lg="8">
+                                    <div class="filter-col-item">
+                                        <el-date-picker
+                                            v-model="monthlyFilters.monthRange"
+                                            type="monthrange"
+                                            range-separator="至"
+                                            start-placeholder="开始月份"
+                                            end-placeholder="结束月份"
+                                            value-format="yyyy-MM"
+                                            style="width: 100%;">
+                                        </el-date-picker>
+                                    </div>
+                                </el-col>
+                                <el-col :xs="24" :sm="12" :md="6" :lg="4">
+                                    <div class="table-page-search-submitButtons">
+                                        <el-button type="primary" size="small" @click="handleSearch">查询</el-button>
+                                        <el-button size="small" @click="handleReset">重置</el-button>
+                                    </div>
+                                </el-col>
+                            </el-row>
+                        </el-form>
+                    </div>
+
+                    <!-- 工具栏 -->
+                    <div class="toolbar">
+                        <el-button type="primary" size="small" icon="el-icon-download" @click="handleExport">导出</el-button>
+                    </div>
+
+                    <!-- 结果表格 -->
+                    <div class="panel list-panel">
+                        <!-- 日统计表格 -->
+                        <el-table
+                            v-show="activeTab === 'daily'"
+                            :data="dailyData"
+                            style="width: 100%"
+                            border
+                            stripe
+                            :default-sort="{prop: 'date', order: 'descending'}">
+                            <el-table-column prop="date" label="日期" width="120" sortable></el-table-column>
+                            <el-table-column prop="user" label="用户" width="120"></el-table-column>
+                            <el-table-column prop="account" label="账号" width="140"></el-table-column>
+                            <el-table-column prop="submitCount" label="提交数" width="100" sortable align="right"></el-table-column>
+                            <el-table-column prop="successCount" label="成功数" width="100" sortable align="right"></el-table-column>
+                            <el-table-column prop="failCount" label="失败数" width="100" sortable align="right"></el-table-column>
+                            <el-table-column prop="unknownCount" label="未知数" width="100" sortable align="right"></el-table-column>
+                            <el-table-column prop="zzyxSuccessCount" label="成功数-增值阅信" width="140" sortable align="right"></el-table-column>
+                            <el-table-column prop="parseSuccessCount" label="解析成功数" width="120" sortable align="right"></el-table-column>
+                            <el-table-column prop="smsSuccessCount" label="成功数-文本消息" width="140" sortable align="right"></el-table-column>
+                        </el-table>
+
+                        <!-- 月统计表格 -->
+                        <el-table
+                            v-show="activeTab === 'monthly'"
+                            :data="monthlyData"
+                            style="width: 100%"
+                            border
+                            stripe
+                            :default-sort="{prop: 'month', order: 'descending'}">
+                            <el-table-column prop="month" label="月份" width="120" sortable></el-table-column>
+                            <el-table-column prop="user" label="用户" width="120"></el-table-column>
+                            <el-table-column prop="account" label="账号" width="140"></el-table-column>
+                            <el-table-column prop="submitCount" label="提交数" width="100" sortable align="right"></el-table-column>
+                            <el-table-column prop="successCount" label="成功数" width="100" sortable align="right"></el-table-column>
+                            <el-table-column prop="failCount" label="失败数" width="100" sortable align="right"></el-table-column>
+                            <el-table-column prop="unknownCount" label="未知数" width="100" sortable align="right"></el-table-column>
+                            <el-table-column prop="zzyxSuccessCount" label="成功数-增值阅信" width="140" sortable align="right"></el-table-column>
+                            <el-table-column prop="parseSuccessCount" label="解析成功数" width="120" sortable align="right"></el-table-column>
+                            <el-table-column prop="smsSuccessCount" label="成功数-文本消息" width="140" sortable align="right"></el-table-column>
+                        </el-table>
+
+                        <!-- 分页 -->
+                        <div class="pagination-container">
+                            <el-pagination
+                                @size-change="handleSizeChange"
+                                @current-change="handleCurrentChange"
+                                :current-page="pagination.currentPage"
+                                :page-sizes="[10, 20, 50, 100]"
+                                :page-size="pagination.pageSize"
+                                layout="total, sizes, prev, pager, next, jumper"
+                                :total="pagination.total">
+                            </el-pagination>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/vue@2.6.14/dist/vue.js"></script>
+    <script src="https://unpkg.com/element-ui@2.15.6/lib/index.js"></script>
+    <script>
+        new Vue({
+            el: '#app',
+            data: function() {
+                return {
+                    activeTab: 'daily',
+                    dailyFilters: {
+                        user: '',
+                        sendType: '',
+                        account: '',
+                        dateRange: []
+                    },
+                    monthlyFilters: {
+                        user: '',
+                        sendType: '',
+                        account: '',
+                        monthRange: []
+                    },
+                    dailyData: [
+                        {
+                            date: '2026-04-20',
+                            user: '用户A',
+                            account: '账号1',
+                            submitCount: 12580,
+                            successCount: 11850,
+                            failCount: 620,
+                            unknownCount: 110,
+                            zzyxSuccessCount: 9850,
+                            parseSuccessCount: 9200,
+                            smsSuccessCount: 2000
+                        },
+                        {
+                            date: '2026-04-19',
+                            user: '用户A',
+                            account: '账号1',
+                            submitCount: 10240,
+                            successCount: 9680,
+                            failCount: 490,
+                            unknownCount: 70,
+                            zzyxSuccessCount: 8200,
+                            parseSuccessCount: 7650,
+                            smsSuccessCount: 1480
+                        },
+                        {
+                            date: '2026-04-18',
+                            user: '用户B',
+                            account: '账号2',
+                            submitCount: 8960,
+                            successCount: 8540,
+                            failCount: 350,
+                            unknownCount: 70,
+                            zzyxSuccessCount: 7200,
+                            parseSuccessCount: 6850,
+                            smsSuccessCount: 1340
+                        }
+                    ],
+                    monthlyData: [
+                        {
+                            month: '2026-04',
+                            user: '用户A',
+                            account: '账号1',
+                            submitCount: 125800,
+                            successCount: 118500,
+                            failCount: 6200,
+                            unknownCount: 1100,
+                            zzyxSuccessCount: 98500,
+                            parseSuccessCount: 92000,
+                            smsSuccessCount: 20000
+                        },
+                        {
+                            month: '2026-03',
+                            user: '用户A',
+                            account: '账号1',
+                            submitCount: 118600,
+                            successCount: 112500,
+                            failCount: 5300,
+                            unknownCount: 800,
+                            zzyxSuccessCount: 92800,
+                            parseSuccessCount: 87600,
+                            smsSuccessCount: 19700
+                        },
+                        {
+                            month: '2026-04',
+                            user: '用户B',
+                            account: '账号2',
+                            submitCount: 89600,
+                            successCount: 85400,
+                            failCount: 3500,
+                            unknownCount: 700,
+                            zzyxSuccessCount: 72000,
+                            parseSuccessCount: 68500,
+                            smsSuccessCount: 13400
+                        }
+                    ],
+                    pagination: {
+                        currentPage: 1,
+                        pageSize: 10,
+                        total: 3
+                    }
+                };
+            },
+            methods: {
+                handleTabChange: function(tab) {
+                    console.log('切换到', tab, '统计');
+                },
+                handleSearch: function() {
+                    this.$message({
+                        message: '查询成功',
+                        type: 'success'
+                    });
+                },
+                handleReset: function() {
+                    if (this.activeTab === 'daily') {
+                        this.dailyFilters = {
+                            user: '',
+                            sendType: '',
+                            account: '',
+                            dateRange: []
+                        };
+                    } else {
+                        this.monthlyFilters = {
+                            user: '',
+                            sendType: '',
+                            account: '',
+                            monthRange: []
+                        };
+                    }
+                    this.$message({
+                        message: '已重置查询条件',
+                        type: 'info'
+                    });
+                },
+                handleExport: function() {
+                    this.$message({
+                        message: '导出功能开发中',
+                        type: 'warning'
+                    });
+                },
+                handleSizeChange: function(size) {
+                    this.pagination.pageSize = size;
+                    console.log('每页', size, '条');
+                },
+                handleCurrentChange: function(page) {
+                    this.pagination.currentPage = page;
+                    console.log('当前页', page);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

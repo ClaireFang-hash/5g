@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>域名申请 - 增值阅信</title>
+    <link rel="stylesheet" href="https://unpkg.com/element-ui@2.15.6/lib/theme-chalk/index.css">
+    <style>
+        :root {
+            --page-bg: #f5f7fb;
+            --panel-bg: #ffffff;
+            --line: #e7ebf3;
+            --text-main: #24344d;
+            --text-sub: #6b778c;
+            --brand: #409eff;
+            --brand-light: #edf5ff;
+            --shadow: 0 8px 24px rgba(31, 45, 61, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+            background: var(--page-bg);
+            color: var(--text-main);
+        }
+
+        .layout {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 232px;
+            background: linear-gradient(180deg, #fbfcff 0%, #f1f5fb 100%);
+            border-right: 1px solid var(--line);
+            padding: 18px 14px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-logo {
+            padding: 6px 10px 18px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #183153;
+        }
+
+        .menu-block + .menu-block {
+            margin-top: 12px;
+        }
+
+        .menu-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            font-size: 14px;
+            color: #56657d;
+        }
+
+        .menu-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .menu-item {
+            display: block;
+            margin: 4px 0;
+            padding: 10px 12px;
+            font-size: 14px;
+            color: #5f6c80;
+            border-radius: 10px;
+            text-decoration: none;
+        }
+
+        .menu-item.active {
+            background: var(--brand-light);
+            color: var(--brand);
+            font-weight: 600;
+        }
+
+        .menu-item.sub-item {
+            padding-left: 28px;
+        }
+        /* 嵌套菜单样式 */
+        .menu-list ul {
+            list-style: none;
+            margin: 4px 0;
+            padding: 0;
+        }
+        .menu-list ul .menu-item {
+            font-size: 13px;
+            padding: 8px 12px 8px 32px;
+        }
+        .menu-list ul .menu-item.sub-item {
+            padding-left: 48px;
+        }
+
+        .main {
+                flex: 1;
+                min-width: 0;
+                display: flex;
+                flex-direction: column;
+            }
+
+        .topbar {
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 24px;
+            padding: 0 24px;
+            background: rgba(255, 255, 255, 0.88);
+            border-bottom: 1px solid var(--line);
+            box-shadow: 0 4px 14px rgba(36, 52, 77, 0.04);
+            color: #52637a;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 18px 20px 24px;
+        }
+
+        .breadcrumb {
+            margin-bottom: 14px;
+            font-size: 13px;
+            color: #98a2b3;
+        }
+
+        .page-title-wrap {
+            margin-bottom: 16px;
+            padding: 4px 2px 0;
+        }
+
+        .page-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: #20314f;
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .search-panel {
+            padding: 18px 18px 4px;
+            margin-bottom: 16px;
+        }
+
+        .table-page-search-wrapper {
+            margin-bottom: 10px;
+        }
+
+        .table-page-search-submitButtons {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-left: 10px;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .list-panel {
+            padding: 18px;
+        }
+
+        .vendor-tag-group {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .vendor-checkbox-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .pagination-container {
+            margin-top: 20px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        /* 弹窗表单样式 */
+        .form-section {
+            margin-bottom: 24px;
+        }
+
+        .form-section-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #303133;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #ebeef5;
+        }
+
+        .dialog-footer-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        @media (max-width: 960px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .topbar {
+                justify-content: space-between;
+                padding: 0 16px;
+            }
+
+            .content {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="layout">
+                        <aside class="sidebar">
+                <div class="sidebar-logo">阅信云 · 客户端</div>
+
+                <!-- 客户端模块 -->
+                <div class="menu-block">
+                    <div class="menu-title">
+                        <span>客户端</span>
+                        <i class="el-icon-arrow-down"></i>
+                    </div>
+                    <ul class="menu-list">
+                        <li>
+                            <span class="menu-item">增值阅信</span>
+                            <ul class="menu-list">
+                                <li><a class="menu-item" href="P01_模板管理.html">模板管理</a></li>
+                                <li><a class="menu-item" href="P03_消息发送.html">消息发送</a></li>
+                                <li><a class="menu-item" href="P04_发送记录.html">发送记录</a></li>
+                                <li><a class="menu-item" href="P05_发送任务.html">发送任务</a></li>
+                                <li>
+                                    <span class="menu-item">统计查询</span>
+                                    <ul class="menu-list">
+                                        <li><a class="menu-item sub-item" href="P06-1_发送统计.html">发送统计</a></li>
+                                        <li><a class="menu-item sub-item" href="P06-2_增值阅信模板效果统计.html">模板效果统计</a></li>
+                                    </ul>
+                                </li>
+                                <li><a class="menu-item active" href="P02_域名申请.html" style="color: #909399;">域名申请</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 管理后台模块 -->
+                <div class="menu-block">
+                    <div class="menu-title">
+                        <span>管理后台</span>
+                        <i class="el-icon-arrow-down"></i>
+                    </div>
+                    <ul class="menu-list">
+                        <li><a class="menu-item" href="B01_增值阅信模板管理.html">增值阅信模板管理</a></li>
+                        <li><a class="menu-item" href="B02_渠道管理.html">渠道管理</a></li>
+                        <li><a class="menu-item" href="B03_域名管理.html">域名管理</a></li>
+                        <li><a class="menu-item" href="B04_发送任务.html">发送任务</a></li>
+                        <li><a class="menu-item" href="B05_发送记录.html">发送记录</a></li>
+                        <li>
+                            <span class="menu-item">后台统计</span>
+                            <ul class="menu-list">
+                                <li><a class="menu-item sub-item" href="B06-1_发送统计.html">发送统计</a></li>
+                                <li><a class="menu-item sub-item" href="B06-2_增值阅信模板效果统计.html">模板效果统计</a></li>
+                            </ul>
+                        </li>
+                        <li><a class="menu-item" href="B07_短链生成明细.html">短链生成明细</a></li>
+                    </ul>
+                </div>
+            </aside>
+
+            <main class="main"><div class="topbar">
+                    <span>学习帮助</span>
+                    <span>18888888888</span>
+                </div>
+                <div class="content">
+                    <div class="breadcrumb">首页 / 增值阅信 / 域名申请</div>
+
+                    <div class="page-title-wrap">
+                        <h1 class="page-title">域名申请</h1>
+                    </div>
+
+                    <section class="panel search-panel">
+                        <el-form :inline="true" :model="query" size="small">
+                            <el-row :gutter="24">
+                                <el-col :md="6" :sm="12" :xs="24">
+                                    <el-form-item label="域名">
+                                        <el-input v-model.trim="query.domain" placeholder="请输入域名" clearable></el-input>
+                                    </el-form-item>
+                                </el-col>
+                                <el-col :md="6" :sm="12" :xs="24">
+                                    <el-form-item label="审核状态">
+                                        <el-select v-model="query.status" placeholder="请选择" clearable style="width: 100%;">
+                                            <el-option label="全部" value=""></el-option>
+                                            <el-option label="待审核" value="0"></el-option>
+                                            <el-option label="审核通过" value="1"></el-option>
+                                            <el-option label="审核驳回" value="2"></el-option>
+                                        </el-select>
+                                    </el-form-item>
+                                </el-col>
+                                <el-col :md="12" :sm="12" :xs="24" style="display: flex; justify-content: flex-end; align-items: center;">
+                                    <el-button type="primary" icon="el-icon-search" @click="handleSearch">查询</el-button>
+                                    <el-button icon="el-icon-refresh-left" @click="handleReset">重置</el-button>
+                                </el-col>
+                            </el-row>
+                        </el-form>
+                    </section>
+
+                    <div class="toolbar">
+                        <el-button type="primary" size="small" icon="el-icon-plus" @click="showApplyDialog">申请新域名</el-button>
+                    </div>
+
+                    <section class="panel list-panel">
+                        <el-table v-loading="loading" border :data="tableData" fit highlight-current-row style="width: 100%;">
+                            <el-table-column label="序号" width="50" type="index"></el-table-column>
+                            <el-table-column prop="domain" label="域名" width="180"></el-table-column>
+                            <el-table-column prop="vendors" label="可用厂商" width="300">
+                                <template slot-scope="scope">
+                                    <div class="vendor-tag-group">
+                                        <el-tag v-for="vendor in scope.row.vendors" :key="vendor" size="small" :type="getVendorTagType(vendor)">
+                                            {{ vendor }}
+                                        </el-tag>
+                                    </div>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="auditStatus" label="审核状态" width="120">
+                                <template slot-scope="scope">
+                                    <el-tag size="small" :type="getStatusType(scope.row.auditStatus)">
+                                        {{ scope.row.auditStatus }}
+                                    </el-tag>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="auditSuggestion" label="审核建议" width="250"></el-table-column>
+                            <el-table-column prop="remark" label="备注" show-overflow-tooltip></el-table-column>
+                            <el-table-column prop="applyTime" label="申请时间" width="160"></el-table-column>
+                            <el-table-column label="操作" width="100" fixed="right">
+                                <template slot-scope="scope">
+                                    <el-button type="text" size="small" @click="showDetailDialog(scope.row)">查看</el-button>
+                                    <el-button type="text" size="small" @click="handleDelete(scope.row)">删除</el-button>
+                                </template>
+                            </el-table-column>
+                        </el-table>
+
+                        <div class="pagination-wrap">
+                            <el-pagination
+                                background
+                                layout="total, prev, pager, next"
+                                :total="total"
+                                :page-size="pageSize"
+                                :current-page="currentPage">
+                            </el-pagination>
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </div>
+
+        <!-- 申请新域名弹窗 -->
+        <el-dialog
+            title="申请新域名"
+            :visible.sync="applyDialogVisible"
+            :close-on-click-modal="false"
+            width="600px">
+            <el-form ref="applyForm" :model="applyForm" :rules="applyRules" label-width="120px" size="small">
+                <div style="margin-bottom: 24px;">
+                    <div style="font-size: 14px; font-weight: bold; color: #303133; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid #ebeef5;">申请信息</div>
+                    <el-form-item label="域名" prop="domain">
+                        <el-input v-model="applyForm.domain" placeholder="请输入域名，如：example.com"></el-input>
+                    </el-form-item>
+                    <el-form-item label="备注" prop="remark">
+                        <el-input
+                            type="textarea"
+                            v-model="applyForm.remark"
+                            placeholder="请输入备注"
+                            :rows="3"
+                            maxlength="500">
+                        </el-input>
+                    </el-form-item>
+                </div>
+            </el-form>
+            <div slot="footer" style="display: flex; justify-content: flex-end; gap: 10px;">
+                <el-button size="small" @click="applyDialogVisible = false">取消</el-button>
+                <el-button size="small" type="primary" @click="submitApply">提交</el-button>
+            </div>
+        </el-dialog>
+
+        <!-- 域名详情弹窗 -->
+        <el-dialog
+            title="域名详情"
+            :visible.sync="detailDialogVisible"
+            width="600px">
+            <div v-if="currentRow">
+                <div style="margin-bottom: 24px;">
+                    <div style="font-size: 14px; font-weight: bold; color: #303133; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid #ebeef5;">域名信息</div>
+                    <el-form label-width="120px" size="small">
+                        <el-form-item label="域名">
+                            <span>{{ currentRow.domain }}</span>
+                        </el-form-item>
+                        <el-form-item label="可用厂商">
+                            <div class="vendor-tag-group">
+                                <el-tag v-for="vendor in currentRow.vendors" :key="vendor" size="small" type="success">
+                                    {{ vendor }}
+                                </el-tag>
+                            </div>
+                        </el-form-item>
+                        <el-form-item label="备注">
+                            <span>{{ currentRow.remark || '-' }}</span>
+                        </el-form-item>
+                        <el-form-item label="申请时间">
+                            <span>{{ currentRow.applyTime }}</span>
+                        </el-form-item>
+                    </el-form>
+                </div>
+                <div style="margin-bottom: 24px;">
+                    <div style="font-size: 14px; font-weight: bold; color: #303133; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid #ebeef5;">审核信息</div>
+                    <el-form label-width="120px" size="small">
+                        <el-form-item label="审核状态">
+                            <el-tag size="small" :type="getStatusType(currentRow.auditStatus)">
+                                {{ currentRow.auditStatus }}
+                            </el-tag>
+                        </el-form-item>
+                        <el-form-item label="审核建议" v-if="currentRow.auditSuggestion && currentRow.auditSuggestion !== '-'">
+                            <span>{{ currentRow.auditSuggestion }}</span>
+                        </el-form-item>
+                    </el-form>
+                </div>
+            </div>
+            <div slot="footer" style="display: flex; justify-content: flex-end; gap: 10px;">
+                <el-button size="small" @click="detailDialogVisible = false">返回</el-button>
+            </div>
+        </el-dialog>
+    </div>
+
+    <script src="https://unpkg.com/vue@2.6.14/dist/vue.js"></script>
+    <script src="https://unpkg.com/element-ui@2.15.6/lib/index.js"></script>
+    <script>
+        new Vue({
+            el: '#app',
+            data() {
+                return {
+                    loading: false,
+                    query: {
+                        domain: '',
+                        status: ''
+                    },
+                    tableData: [
+                        {
+                            domain: 'example.com',
+                            vendors: ['华为', '小米', 'OPPO'],
+                            auditStatus: '审核通过',
+                            auditSuggestion: '-',
+                            remark: '用于智能短信短链服务',
+                            applyTime: '2025-04-10 10:30:00'
+                        },
+                        {
+                            domain: 'sms.example.com',
+                            vendors: ['华为', '小米', 'OPPO', 'vivo', '魅族'],
+                            auditStatus: '待审核',
+                            auditSuggestion: '-',
+                            remark: '短信服务专用域名',
+                            applyTime: '2025-04-11 14:20:00'
+                        },
+                        {
+                            domain: 'link.example.com',
+                            vendors: [],
+                            auditStatus: '审核驳回',
+                            auditSuggestion: '域名未完成备案，请补充备案信息后重新提交',
+                            remark: '',
+                            applyTime: '2025-04-12 09:15:00'
+                        },
+                        {
+                            domain: 'mms.example.com',
+                            vendors: [],
+                            auditStatus: '审核通过',
+                            auditSuggestion: '-',
+                            remark: '待配置厂商',
+                            applyTime: '2025-04-13 16:45:00'
+                        }
+                    ],
+                    total: 4,
+                    pageSize: 20,
+                    currentPage: 1,
+                    applyDialogVisible: false,
+                    applyForm: {
+                        domain: '',
+                        remark: ''
+                    },
+                    applyRules: {
+                        domain: [
+                            { required: true, message: '请输入域名', trigger: 'blur' },
+                            { pattern: /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9][a-z0-9-]{0,61}[a-z0-9]$/i, message: '请输入正确的域名格式', trigger: 'blur' }
+                        ]
+                    },
+                    detailDialogVisible: false,
+                    currentRow: null
+                };
+            },
+            methods: {
+                getVendorTagType(vendor) {
+                    return 'success';
+                },
+                getStatusType(status) {
+                    const statusMap = {
+                        '待审核': 'warning',
+                        '审核通过': 'success',
+                        '审核驳回': 'danger'
+                    };
+                    return statusMap[status] || 'info';
+                },
+                handleSearch() {
+                    this.loading = true;
+                    setTimeout(() => {
+                        this.loading = false;
+                        this.$message.success('查询成功');
+                    }, 500);
+                },
+                handleReset() {
+                    this.query = {
+                        domain: '',
+                        status: ''
+                    };
+                    this.$message.info('已重置筛选条件');
+                },
+                showApplyDialog() {
+                    this.applyForm = {
+                        domain: '',
+                        remark: ''
+                    };
+                    this.applyDialogVisible = true;
+                },
+                submitApply() {
+                    this.$refs.applyForm.validate((valid) => {
+                        if (valid) {
+                            this.$message.success('提交成功，等待审核');
+                            this.applyDialogVisible = false;
+                        }
+                    });
+                },
+                showDetailDialog(row) {
+                    this.currentRow = row;
+                    this.detailDialogVisible = true;
+                },
+                handleDelete(row) {
+                    this.$confirm(`确认删除域名 "${row.domain}" 吗？`, '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'warning'
+                    }).then(() => {
+                        this.$message.success('删除成功');
+                    }).catch(() => {});
+                }
+            }
+        });
+    </script>
+</body>
+</html>

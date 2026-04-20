@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>增值阅信模板效果统计 - 增值阅信一期</title>
+    <link rel="stylesheet" href="https://unpkg.com/element-ui@2.15.6/lib/theme-chalk/index.css">
+    <style>
+        :root {
+            --page-bg: #f5f7fb;
+            --panel-bg: #ffffff;
+            --line: #e7ebf3;
+            --text-main: #24344d;
+            --text-sub: #6b778c;
+            --brand: #409eff;
+            --brand-light: #edf5ff;
+            --shadow: 0 8px 24px rgba(31, 45, 61, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+            background: var(--page-bg);
+            color: var(--text-main);
+        }
+
+        .layout {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 232px;
+            background: linear-gradient(180deg, #fbfcff 0%, #f1f5fb 100%);
+            border-right: 1px solid var(--line);
+            padding: 18px 14px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-logo {
+            padding: 6px 10px 18px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #183153;
+        }
+
+        .menu-block + .menu-block {
+            margin-top: 12px;
+        }
+
+        .menu-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            font-size: 14px;
+            color: #56657d;
+        }
+
+        .menu-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .menu-item {
+            display: block;
+            margin: 4px 0;
+            padding: 10px 12px;
+            font-size: 14px;
+            color: #5f6c80;
+            border-radius: 10px;
+            text-decoration: none;
+        }
+
+        .menu-item.active {
+            background: var(--brand-light);
+            color: var(--brand);
+            font-weight: 600;
+        }
+
+        .menu-item.sub-item {
+            padding-left: 28px;
+        }
+
+        /* 嵌套菜单样式 */
+        .menu-list ul {
+            list-style: none;
+            margin: 4px 0;
+            padding: 0;
+        }
+
+        .menu-list ul .menu-item {
+            font-size: 13px;
+            padding: 8px 12px 8px 32px;
+        }
+
+        .menu-list ul .menu-item.sub-item {
+            padding-left: 48px;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 24px;
+            padding: 0 24px;
+            background: rgba(255, 255, 255, 0.88);
+            border-bottom: 1px solid var(--line);
+            box-shadow: 0 4px 14px rgba(36, 52, 77, 0.04);
+            color: #52637a;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 18px 20px 24px;
+        }
+
+        .breadcrumb {
+            margin-bottom: 14px;
+            font-size: 13px;
+            color: #98a2b3;
+        }
+
+        .page-title-wrap {
+            margin-bottom: 16px;
+            padding: 4px 2px 0;
+        }
+
+        .page-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: #20314f;
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .search-panel {
+            padding: 18px 18px 4px;
+            margin-bottom: 16px;
+        }
+
+        .table-page-search-wrapper {
+            margin-bottom: 10px;
+        }
+
+        .table-page-search-submitButtons {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-left: 10px;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .list-panel {
+            padding: 18px;
+        }
+
+        .pagination-container {
+            margin-top: 20px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .filter-col-item {
+            margin-bottom: 12px;
+        }
+
+        .template-info {
+            line-height: 1.6;
+        }
+
+        .template-name {
+            font-weight: 500;
+            color: #303133;
+            margin-bottom: 4px;
+        }
+
+        .template-id {
+            font-size: 12px;
+            color: #909399;
+        }
+
+        .stats-tabs {
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 960px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .topbar {
+                justify-content: space-between;
+                padding: 0 16px;
+            }
+
+            .content {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="layout">
+            <aside class="sidebar">
+                <div class="sidebar-logo">阅信云 · 客户端</div>
+
+                <!-- 客户端模块 -->
+                <div class="menu-block">
+                    <div class="menu-title">
+                        <span>客户端</span>
+                        <i class="el-icon-arrow-down"></i>
+                    </div>
+                    <ul class="menu-list">
+                        <li>
+                            <span class="menu-item">增值阅信</span>
+                            <ul class="menu-list">
+                                <li><a class="menu-item" href="P01_模板管理.html">模板管理</a></li>
+                                <li><a class="menu-item" href="P03_消息发送.html">消息发送</a></li>
+                                <li><a class="menu-item" href="P04_发送记录.html">发送记录</a></li>
+                                <li><a class="menu-item" href="P05_发送任务.html">发送任务</a></li>
+                                <li>
+                                    <span class="menu-item">统计查询</span>
+                                    <ul class="menu-list">
+                                        <li><a class="menu-item sub-item" href="P06-1_发送统计.html">发送统计</a></li>
+                                        <li><a class="menu-item sub-item active" href="P06-2_增值阅信模板效果统计.html">模板效果统计</a></li>
+                                    </ul>
+                                </li>
+                                <li><a class="menu-item" href="P02_域名申请.html" style="color: #909399;">域名申请</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 管理后台模块 -->
+                <div class="menu-block">
+                    <div class="menu-title">
+                        <span>管理后台</span>
+                        <i class="el-icon-arrow-down"></i>
+                    </div>
+                    <ul class="menu-list">
+                        <li><a class="menu-item" href="B01_增值阅信模板管理.html">增值阅信模板管理</a></li>
+                        <li><a class="menu-item" href="B04_发送任务.html">发送任务</a></li>
+                        <li><a class="menu-item" href="B05_发送记录.html">发送记录</a></li>
+                        <li>
+                            <span class="menu-item">统计查询</span>
+                            <ul class="menu-list">
+                                <li><a class="menu-item sub-item" href="B06-1_发送统计.html">发送统计</a></li>
+                                <li><a class="menu-item sub-item" href="B06-2_增值阅信模板效果统计.html">模板效果统计</a></li>
+                            </ul>
+                        </li>
+                        <li><a class="menu-item" href="B07_短链生成明细.html">短链生成明细</a></li>
+                        <li><a class="menu-item" href="B03_域名管理.html">域名管理</a></li>
+                        <li><a class="menu-item" href="B02_渠道管理.html">渠道管理</a></li>
+                    </ul>
+                </div>
+            </aside>
+
+            <main class="main">
+                <div class="topbar">
+                    <span>企业用户</span>
+                    <i class="el-icon-bell"></i>
+                    <i class="el-icon-user-solid"></i>
+                </div>
+
+                <div class="content">
+                    <!-- 面包屑 -->
+                    <div class="breadcrumb">
+                        首页 / 增值阅信 / 统计查询 / 增值阅信模板效果统计
+                    </div>
+
+                    <!-- 页面标题 -->
+                    <div class="page-title-wrap">
+                        <h1 class="page-title">增值阅信模板效果统计</h1>
+                    </div>
+
+                    <!-- 日/月统计页签 -->
+                    <div class="stats-tabs">
+                        <el-radio-group v-model="activeTab" @change="handleTabChange">
+                            <el-radio-button label="daily">日统计</el-radio-button>
+                            <el-radio-button label="monthly">月统计</el-radio-button>
+                        </el-radio-group>
+                    </div>
+
+                    <!-- 查询面板 -->
+                    <div class="panel search-panel">
+                        <!-- 日统计查询条件 -->
+                        <el-form v-show="activeTab === 'daily'" :inline="true" size="small">
+                            <el-row :gutter="16">
+                                <el-col :xs="24" :sm="8" :md="6" :lg="5">
+                                    <div class="filter-col-item">
+                                        <el-input v-model="dailyFilters.templateName" placeholder="模板名称" clearable style="width: 100%;"></el-input>
+                                    </div>
+                                </el-col>
+                                <el-col :xs="24" :sm="8" :md="6" :lg="5">
+                                    <div class="filter-col-item">
+                                        <el-input v-model="dailyFilters.templateId" placeholder="模板ID" clearable style="width: 100%;"></el-input>
+                                    </div>
+                                </el-col>
+                                <el-col :xs="24" :sm="8" :md="12" :lg="8">
+                                    <div class="filter-col-item">
+                                        <el-date-picker
+                                            v-model="dailyFilters.dateRange"
+                                            type="daterange"
+                                            range-separator="至"
+                                            start-placeholder="开始日期"
+                                            end-placeholder="结束日期"
+                                            value-format="yyyy-MM-dd"
+                                            style="width: 100%;">
+                                        </el-date-picker>
+                                    </div>
+                                </el-col>
+                                <el-col :xs="24" :sm="24" :md="6" :lg="6">
+                                    <div class="table-page-search-submitButtons">
+                                        <el-button type="primary" size="small" @click="handleSearch">查询</el-button>
+                                        <el-button size="small" @click="handleReset">重置</el-button>
+                                    </div>
+                                </el-col>
+                            </el-row>
+                        </el-form>
+
+                        <!-- 月统计查询条件 -->
+                        <el-form v-show="activeTab === 'monthly'" :inline="true" size="small">
+                            <el-row :gutter="16">
+                                <el-col :xs="24" :sm="8" :md="6" :lg="5">
+                                    <div class="filter-col-item">
+                                        <el-input v-model="monthlyFilters.templateName" placeholder="模板名称" clearable style="width: 100%;"></el-input>
+                                    </div>
+                                </el-col>
+                                <el-col :xs="24" :sm="8" :md="6" :lg="5">
+                                    <div class="filter-col-item">
+                                        <el-input v-model="monthlyFilters.templateId" placeholder="模板ID" clearable style="width: 100%;"></el-input>
+                                    </div>
+                                </el-col>
+                                <el-col :xs="24" :sm="8" :md="12" :lg="8">
+                                    <div class="filter-col-item">
+                                        <el-date-picker
+                                            v-model="monthlyFilters.monthRange"
+                                            type="monthrange"
+                                            range-separator="至"
+                                            start-placeholder="开始月份"
+                                            end-placeholder="结束月份"
+                                            value-format="yyyy-MM"
+                                            style="width: 100%;">
+                                        </el-date-picker>
+                                    </div>
+                                </el-col>
+                                <el-col :xs="24" :sm="24" :md="6" :lg="6">
+                                    <div class="table-page-search-submitButtons">
+                                        <el-button type="primary" size="small" @click="handleSearch">查询</el-button>
+                                        <el-button size="small" @click="handleReset">重置</el-button>
+                                    </div>
+                                </el-col>
+                            </el-row>
+                        </el-form>
+                    </div>
+
+                    <!-- 工具栏 -->
+                    <div class="toolbar">
+                        <el-button type="primary" size="small" icon="el-icon-download" @click="handleExport">导出</el-button>
+                    </div>
+
+                    <!-- 结果表格 -->
+                    <div class="panel list-panel">
+                        <!-- 日统计表格 -->
+                        <el-table
+                            v-show="activeTab === 'daily'"
+                            :data="dailyData"
+                            style="width: 100%"
+                            border
+                            stripe
+                            :default-sort="{prop: 'date', order: 'descending'}">
+                            <el-table-column prop="date" label="日期" width="120" sortable></el-table-column>
+                            <el-table-column prop="template" label="模板名称/ID" width="280">
+                                <template slot-scope="scope">
+                                    <div class="template-info">
+                                        <div class="template-name">{{ scope.row.templateName }}</div>
+                                        <div class="template-id">ID: {{ scope.row.templateId }}</div>
+                                    </div>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="sendCount" label="发送数量" width="100" sortable align="right"></el-table-column>
+                            <el-table-column prop="parseCount" label="解析数量" width="100" sortable align="right"></el-table-column>
+                            <el-table-column prop="exposureUv" label="曝光数量(UV)" width="130" sortable align="right"></el-table-column>
+                            <el-table-column prop="exposurePv" label="曝光次数(PV)" width="130" sortable align="right"></el-table-column>
+                            <el-table-column prop="clickUv" label="点击数量(UV)" width="120" sortable align="right"></el-table-column>
+                            <el-table-column prop="clickPv" label="点击次数(PV)" width="120" sortable align="right"></el-table-column>
+                        </el-table>
+
+                        <!-- 月统计表格 -->
+                        <el-table
+                            v-show="activeTab === 'monthly'"
+                            :data="monthlyData"
+                            style="width: 100%"
+                            border
+                            stripe
+                            :default-sort="{prop: 'month', order: 'descending'}">
+                            <el-table-column prop="month" label="月份" width="120" sortable></el-table-column>
+                            <el-table-column prop="template" label="模板名称/ID" width="280">
+                                <template slot-scope="scope">
+                                    <div class="template-info">
+                                        <div class="template-name">{{ scope.row.templateName }}</div>
+                                        <div class="template-id">ID: {{ scope.row.templateId }}</div>
+                                    </div>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="sendCount" label="发送数量" width="100" sortable align="right"></el-table-column>
+                            <el-table-column prop="parseCount" label="解析数量" width="100" sortable align="right"></el-table-column>
+                            <el-table-column prop="exposureUv" label="曝光数量(UV)" width="130" sortable align="right"></el-table-column>
+                            <el-table-column prop="exposurePv" label="曝光次数(PV)" width="130" sortable align="right"></el-table-column>
+                            <el-table-column prop="clickUv" label="点击数量(UV)" width="120" sortable align="right"></el-table-column>
+                            <el-table-column prop="clickPv" label="点击次数(PV)" width="120" sortable align="right"></el-table-column>
+                        </el-table>
+
+                        <!-- 分页 -->
+                        <div class="pagination-container">
+                            <el-pagination
+                                @size-change="handleSizeChange"
+                                @current-change="handleCurrentChange"
+                                :current-page="pagination.currentPage"
+                                :page-sizes="[10, 20, 50, 100]"
+                                :page-size="pagination.pageSize"
+                                layout="total, sizes, prev, pager, next, jumper"
+                                :total="pagination.total">
+                            </el-pagination>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/vue@2.6.14/dist/vue.js"></script>
+    <script src="https://unpkg.com/element-ui@2.15.6/lib/index.js"></script>
+    <script>
+        new Vue({
+            el: '#app',
+            data: function() {
+                return {
+                    activeTab: 'daily',
+                    dailyFilters: {
+                        templateName: '',
+                        templateId: '',
+                        dateRange: []
+                    },
+                    monthlyFilters: {
+                        templateName: '',
+                        templateId: '',
+                        monthRange: []
+                    },
+                    dailyData: [
+                        {
+                            date: '2026-04-20',
+                            templateName: '会员营销卡片模板',
+                            templateId: 'TPL20260315001',
+                            sendCount: 5820,
+                            parseCount: 5480,
+                            exposureUv: 4250,
+                            exposurePv: 5820,
+                            clickUv: 1850,
+                            clickPv: 2100
+                        },
+                        {
+                            date: '2026-04-20',
+                            templateName: '订单通知模板',
+                            templateId: 'TPL20260318002',
+                            sendCount: 6760,
+                            parseCount: 6420,
+                            exposureUv: 5180,
+                            exposurePv: 6760,
+                            clickUv: 3240,
+                            clickPv: 3580
+                        },
+                        {
+                            date: '2026-04-19',
+                            templateName: '会员营销卡片模板',
+                            templateId: 'TPL20260315001',
+                            sendCount: 5100,
+                            parseCount: 4850,
+                            exposureUv: 3820,
+                            exposurePv: 5100,
+                            clickUv: 1620,
+                            clickPv: 1840
+                        }
+                    ],
+                    monthlyData: [
+                        {
+                            month: '2026-04',
+                            templateName: '会员营销卡片模板',
+                            templateId: 'TPL20260315001',
+                            sendCount: 58200,
+                            parseCount: 54800,
+                            exposureUv: 42500,
+                            exposurePv: 58200,
+                            clickUv: 18500,
+                            clickPv: 21000
+                        },
+                        {
+                            month: '2026-04',
+                            templateName: '订单通知模板',
+                            templateId: 'TPL20260318002',
+                            sendCount: 67600,
+                            parseCount: 64200,
+                            exposureUv: 51800,
+                            exposurePv: 67600,
+                            clickUv: 32400,
+                            clickPv: 35800
+                        },
+                        {
+                            month: '2026-03',
+                            templateName: '会员营销卡片模板',
+                            templateId: 'TPL20260315001',
+                            sendCount: 52600,
+                            parseCount: 49800,
+                            exposureUv: 38900,
+                            exposurePv: 52600,
+                            clickUv: 16800,
+                            clickPv: 19200
+                        }
+                    ],
+                    pagination: {
+                        currentPage: 1,
+                        pageSize: 10,
+                        total: 3
+                    }
+                };
+            },
+            methods: {
+                handleTabChange: function(tab) {
+                    console.log('切换到', tab, '统计');
+                },
+                handleSearch: function() {
+                    this.$message({
+                        message: '查询成功',
+                        type: 'success'
+                    });
+                },
+                handleReset: function() {
+                    if (this.activeTab === 'daily') {
+                        this.dailyFilters = {
+                            templateName: '',
+                            templateId: '',
+                            dateRange: []
+                        };
+                    } else {
+                        this.monthlyFilters = {
+                            templateName: '',
+                            templateId: '',
+                            monthRange: []
+                        };
+                    }
+                    this.$message({
+                        message: '已重置查询条件',
+                        type: 'info'
+                    });
+                },
+                handleExport: function() {
+                    this.$message({
+                        message: '导出功能开发中',
+                        type: 'warning'
+                    });
+                },
+                handleSizeChange: function(size) {
+                    this.pagination.pageSize = size;
+                    console.log('每页', size, '条');
+                },
+                handleCurrentChange: function(page) {
+                    this.pagination.currentPage = page;
+                    console.log('当前页', page);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

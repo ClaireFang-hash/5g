@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模板管理 - 增值阅信</title>
+    <link rel="stylesheet" href="https://unpkg.com/element-ui@2.15.6/lib/theme-chalk/index.css">
+    <style>
+        :root {
+            --page-bg: #f5f7fb;
+            --panel-bg: #ffffff;
+            --line: #e7ebf3;
+            --text-main: #24344d;
+            --text-sub: #6b778c;
+            --brand: #409eff;
+            --brand-light: #edf5ff;
+            --shadow: 0 8px 24px rgba(31, 45, 61, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+            background: var(--page-bg);
+            color: var(--text-main);
+        }
+
+        .layout {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 232px;
+            background: linear-gradient(180deg, #fbfcff 0%, #f1f5fb 100%);
+            border-right: 1px solid var(--line);
+            padding: 18px 14px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-logo {
+            padding: 6px 10px 18px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #183153;
+        }
+
+        .menu-block + .menu-block {
+            margin-top: 12px;
+        }
+
+        .menu-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            font-size: 14px;
+            color: #56657d;
+        }
+
+        .menu-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .menu-item {
+            display: block;
+            margin: 4px 0;
+            padding: 10px 12px;
+            font-size: 14px;
+            color: #5f6c80;
+            border-radius: 10px;
+            text-decoration: none;
+        }
+
+        .menu-item.active {
+            background: var(--brand-light);
+            color: var(--brand);
+            font-weight: 600;
+        }
+
+        .menu-item.sub-item {
+            padding-left: 28px;
+        }
+
+        /* 嵌套菜单样式 */
+        .menu-list ul {
+            list-style: none;
+            margin: 4px 0;
+            padding: 0;
+        }
+
+        .menu-list ul .menu-item {
+            font-size: 13px;
+            padding: 8px 12px 8px 32px;
+        }
+
+        .menu-list ul .menu-item.sub-item {
+            padding-left: 48px;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 24px;
+            padding: 0 24px;
+            background: rgba(255, 255, 255, 0.88);
+            border-bottom: 1px solid var(--line);
+            box-shadow: 0 4px 14px rgba(36, 52, 77, 0.04);
+            color: #52637a;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 18px 20px 24px;
+        }
+
+        .breadcrumb {
+            margin-bottom: 14px;
+            font-size: 13px;
+            color: #98a2b3;
+        }
+
+        .page-title-wrap {
+            margin-bottom: 16px;
+            padding: 4px 2px 0;
+        }
+
+        .page-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: #20314f;
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .search-panel {
+            padding: 18px 18px 4px;
+            margin-bottom: 16px;
+        }
+        .search-panel,
+        .list-panel {
+            background: #fff;
+            border: 1px solid #ebeef5;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.06);
+        }
+        .search-panel {
+            padding: 18px 18px 16px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            column-gap: 20px;
+            row-gap: 18px;
+            align-items: end;
+        }
+        .form-item {
+            display: block;
+        }
+        .form-label {
+            margin-bottom: 8px;
+            color: #606266;
+            font-size: 14px;
+        }
+        .input,
+        .select {
+            width: 100%;
+            height: 36px;
+            background: #fff;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            padding: 0 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #303133;
+        }
+        .input-control,
+        .select-control {
+            width: 100%;
+            border: 0;
+            outline: none;
+            background: transparent;
+            font-size: 14px;
+            color: #303133;
+            font-family: inherit;
+        }
+        .input-control::placeholder {
+            color: #c0c4cc;
+        }
+        .select-control {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            padding-right: 18px;
+            cursor: pointer;
+        }
+        .placeholder { color: #c0c4cc; }
+        .search-actions {
+            grid-column: 1 / span 5;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+        .btn {
+            min-width: 66px;
+            height: 32px;
+            line-height: 32px;
+            padding: 0 18px;
+            border-radius: 4px;
+            background: #409eff;
+            color: #fff;
+            text-align: center;
+            font-size: 14px;
+            text-decoration: none;
+            border: none;
+            display: inline-block;
+            cursor: pointer;
+        }
+        .btn.default {
+            background: #fff;
+            color: #606266;
+            border: 1px solid #dcdfe6;
+        }
+        .toolbar {
+            margin: 16px 0;
+            display: flex;
+            justify-content: flex-start;
+        }
+        .list-panel {
+            padding: 18px 18px 22px;
+        }
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 15px;
+        }
+        .card-item {
+            background: #fff;
+            border: 1px solid #e4e7ed;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .card-item:hover {
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            transform: translateY(-4px);
+        }
+        .card-item.hidden {
+            display: none;
+        }
+        .card-header {
+            height: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #f0f2f5;
+            background: #f9fafc;
+            padding: 0 16px;
+        }
+        .status-badge {
+            min-width: 100px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 16px;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            clip-path: polygon(0% 0%, 85% 0%, 100% 50%, 85% 100%, 0% 100%);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+        }
+        .status-submitted { background: #909399; }
+        .status-pending { background: #909399; }
+        .status-approving { background: #409eff; }
+        .status-approved { background: #67c23a; }
+        .status-disapproved { background: #f56c6c; }
+        .header-text {
+            flex: 1;
+            min-width: 0;
+            margin-left: 12px;
+            font-size: 12px;
+            color: #606266;
+            text-align: right;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .card-content {
+            padding: 12px;
+        }
+        .preview {
+            position: relative;
+            border: 1px solid #f0f2f5;
+            border-radius: 8px;
+            background: #fff;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .card-item:hover .preview {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        .preview-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 18px;
+            background: rgba(0, 0, 0, 0.7);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+        }
+        .card-item:hover .preview-overlay {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .overlay-action {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #fff;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .overlay-icon {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.72);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        .preview-media {
+            height: 132px;
+            padding: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+        .preview-media.theme-blue {
+            background: linear-gradient(135deg, #edf3ff 0%, #dbe6ff 100%);
+        }
+        .preview-media.theme-orange {
+            background: linear-gradient(135deg, #fff2e8 0%, #ffe3d2 100%);
+        }
+        .preview-media.theme-green {
+            background: linear-gradient(135deg, #eefaf2 0%, #d8f0e1 100%);
+        }
+        .preview-media::before {
+            content: "";
+            position: absolute;
+            left: 20px;
+            top: 26px;
+            width: 92px;
+            height: 66px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.92);
+            transform: rotate(-22deg);
+            box-shadow: 0 8px 18px rgba(255, 255, 255, 0.35);
+        }
+        .preview-media::after {
+            content: "";
+            position: absolute;
+            right: -6px;
+            top: 14px;
+            width: 84px;
+            height: 84px;
+            border-radius: 50%;
+            background: rgba(64, 158, 255, 0.12);
+        }
+        .media-chip {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            height: 24px;
+            padding: 0 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #409eff;
+            background: rgba(255, 255, 255, 0.86);
+        }
+        .media-decoration {
+            position: absolute;
+            right: 28px;
+            bottom: 18px;
+            width: 94px;
+            height: 56px;
+            background: rgba(93, 131, 255, 0.8);
+            clip-path: polygon(0 100%, 44% 28%, 68% 58%, 100% 0, 100% 100%);
+        }
+        .preview-body {
+            padding: 12px;
+            min-height: 168px;
+            display: flex;
+            flex-direction: column;
+        }
+        .preview-title {
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.5;
+            color: #303133;
+            min-height: 42px;
+            display: -webkit-box;
+            overflow: hidden;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+        .preview-desc {
+            margin-top: 8px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #606266;
+            min-height: 58px;
+            display: -webkit-box;
+            overflow: hidden;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+        .preview-actions {
+            margin-top: auto;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .preview-action-btn {
+            flex: 1 1 calc(50% - 4px);
+            min-width: 0;
+            height: 32px;
+            line-height: 30px;
+            border: 1px solid #dfe4ec;
+            border-radius: 4px;
+            background: #f9fafc;
+            color: #409eff;
+            text-align: center;
+            font-size: 12px;
+        }
+        .preview-action-btn.primary {
+            background: #409eff;
+            border-color: #409eff;
+            color: #fff;
+        }
+        .card-info {
+            margin-top: 12px;
+            padding: 10px 12px;
+            background: #f9fafc;
+            border-radius: 8px;
+            border: 1px solid #f0f2f5;
+        }
+        .info-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 4px 0;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .info-label {
+            min-width: 72px;
+            color: #606266;
+            flex-shrink: 0;
+        }
+        .info-value {
+            flex: 1;
+            color: #303133;
+            word-break: break-all;
+        }
+        .info-copy {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            color: #409eff;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+        .info-value.remark-error { color: #f56c6c; }
+        .purpose-tag {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .purpose-commercial {
+            border: 1px solid #409eff;
+            color: #409eff;
+            background: #ecf5ff;
+        }
+        .purpose-trial {
+            border: 1px solid #e6a23c;
+            color: #e6a23c;
+            background: #fdf6ec;
+        }
+        .pagination {
+            margin-top: 22px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 8px;
+            color: #606266;
+            font-size: 13px;
+        }
+        .page-chip {
+            min-width: 28px;
+            height: 28px;
+            padding: 0 8px;
+            border-radius: 4px;
+            border: 1px solid #dcdfe6;
+            background: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .page-chip.active {
+            background: #409eff;
+            border-color: #409eff;
+            color: #fff;
+        }
+        .empty-state {
+            display: none;
+            padding: 56px 20px;
+            text-align: center;
+            color: #909399;
+            font-size: 14px;
+        }
+        .empty-state.show {
+            display: block;
+        }
+        @media (max-width: 1600px) {
+            .template-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        @media (max-width: 1320px) {
+            .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .search-actions { grid-column: 1 / span 2; }
+            .template-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+    </style>
+</head>
+<body>
+    <div id="app" class="layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo">阅信云 · 客户端</div>
+
+            <!-- 客户端模块 -->
+            <div class="menu-block">
+                <div class="menu-title">
+                    <span>客户端</span>
+                    <i class="el-icon-arrow-down"></i>
+                </div>
+                <ul class="menu-list">
+                    <li>
+                        <span class="menu-item">增值阅信</span>
+                        <ul class="menu-list">
+                            <li><a class="menu-item active" href="P01_模板管理.html">模板管理</a></li>
+                            <li><a class="menu-item" href="P03_消息发送.html">消息发送</a></li>
+                            <li><a class="menu-item" href="P04_发送记录.html">发送记录</a></li>
+                            <li><a class="menu-item" href="P05_发送任务.html">发送任务</a></li>
+                            <li>
+                                <span class="menu-item">统计查询</span>
+                                <ul class="menu-list">
+                                    <li><a class="menu-item sub-item" href="P06-1_发送统计.html">发送统计</a></li>
+                                    <li><a class="menu-item sub-item" href="P06-2_增值阅信模板效果统计.html">模板效果统计</a></li>
+                                </ul>
+                            </li>
+                            <li><a class="menu-item" href="P02_域名申请.html" style="color: #909399;">域名申请</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- 管理后台模块 -->
+            <div class="menu-block">
+                <div class="menu-title">
+                    <span>管理后台</span>
+                    <i class="el-icon-arrow-down"></i>
+                </div>
+                <ul class="menu-list">
+                    <li><a class="menu-item" href="B01_增值阅信模板管理.html">增值阅信模板管理</a></li>
+                    <li><a class="menu-item" href="B04_发送任务.html">发送任务</a></li>
+                    <li><a class="menu-item" href="B05_发送记录.html">发送记录</a></li>
+                    <li>
+                        <span class="menu-item">统计查询</span>
+                        <ul class="menu-list">
+                            <li><a class="menu-item sub-item" href="B06-1_发送统计.html">发送统计</a></li>
+                            <li><a class="menu-item sub-item" href="B06-2_增值阅信模板效果统计.html">模板效果统计</a></li>
+                        </ul>
+                    </li>
+                    <li><a class="menu-item" href="B07_短链生成明细.html">短链生成明细</a></li>
+                    <li><a class="menu-item" href="B03_域名管理.html">域名管理</a></li>
+                    <li><a class="menu-item" href="B02_渠道管理.html">渠道管理</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <main class="main">
+            <div class="topbar">
+                <span>学习帮助</span>
+                <span>18888888888</span>
+            </div>
+            <div class="content">
+                <div class="breadcrumb">首页 / 增值阅信 / 模板管理</div>
+
+                <div class="page-title-wrap">
+                    <h1 class="page-title">模板管理</h1>
+                </div>
+
+                <section class="panel search-panel">
+                    <div class="form-grid">
+                        <div class="form-item">
+                            <div class="form-label">模板名称</div>
+                            <div class="input">
+                                <input id="filterName" class="input-control" placeholder="请输入" />
+                            </div>
+                        </div>
+                        <div class="form-item">
+                            <div class="form-label">模板ID</div>
+                            <div class="input">
+                                <input id="filterId" class="input-control" placeholder="请输入模板ID" />
+                            </div>
+                        </div>
+                        <div class="form-item">
+                            <div class="form-label">模板状态</div>
+                            <div class="select">
+                                <select id="filterStatus" class="select-control">
+                                    <option value="">全部</option>
+                                    <option value="待提交">待提交</option>
+                                    <option value="审核中">审核中</option>
+                                    <option value="审核通过">审核通过</option>
+                                    <option value="审核未通过">审核未通过</option>
+                                </select>
+                                <span>⌄</span>
+                            </div>
+                        </div>
+                        <div class="form-item">
+                            <div class="form-label">绑定域名</div>
+                            <div class="input">
+                                <input id="filterDomain" class="input-control" placeholder="请输入域名" />
+                            </div>
+                        </div>
+                        <div class="form-item">
+                            <div class="form-label">模板用途</div>
+                            <div class="select">
+                                <select id="filterPurpose" class="select-control">
+                                    <option value="">全部</option>
+                                    <option value="商用">商用</option>
+                                    <option value="试商用">试商用</option>
+                                </select>
+                                <span>⌄</span>
+                            </div>
+                        </div>
+                        <div class="search-actions">
+                            <button class="btn" id="searchBtn">查询</button>
+                            <button class="btn default" id="resetBtn">重置</button>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="toolbar">
+                    <a class="btn" href="P01-1_添加模板.html">添加</a>
+                </div>
+
+                <section class="panel list-panel">
+                    <div class="template-grid">
+                        <article class="card-item" data-name="会员礼包到帐通知" data-id="8905207564955648" data-status="审核中" data-domain="vip-link.mwmsg.cn" data-purpose="商用">
+                            <div class="card-header">
+                                <div class="status-badge status-approving">审核中</div>
+                                <div class="header-text">签名：会员服务</div>
+                            </div>
+                            <div class="card-content">
+                                <div class="preview">
+                                    <div class="preview-overlay">
+                                        <div class="overlay-action" data-action="preview"><span class="overlay-icon">看</span><span>预览</span></div>
+                                        <div class="overlay-action" data-action="copy"><span class="overlay-icon">复</span><span>复制</span></div>
+                                    </div>
+                                    <div class="preview-media theme-blue">
+                                        <span class="media-chip">会员权益</span>
+                                        <div class="media-decoration"></div>
+                                    </div>
+                                    <div class="preview-body">
+                                        <div class="preview-title">尊敬的会员，您的专属权益已到账</div>
+                                        <div class="preview-desc">登录后可查看礼包明细、成长值记录及本月可领取权益内容。</div>
+                                        <div class="preview-actions">
+                                            <div class="preview-action-btn primary">立即查看</div>
+                                            <div class="preview-action-btn">活动说明</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-info">
+                                    <div class="info-row"><span class="info-label">模板名称:</span><span class="info-value">会员礼包到帐通知</span></div>
+                                    <div class="info-row"><span class="info-label">模板ID:</span><span class="info-value">8905207564955648</span><span class="info-copy">ID</span></div>
+                                    <div class="info-row"><span class="info-label">模板用途:</span><span class="info-value"><span class="purpose-tag purpose-commercial">商用</span></span></div>
+                                    <div class="info-row"><span class="info-label">绑定域名:</span><span class="info-value">vip-link.mwmsg.cn</span></div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="card-item" data-name="订单发货提醒" data-id="8931818415931392" data-status="审核中" data-domain="notice.mwmsg.cn" data-purpose="试商用">
+                            <div class="card-header">
+                                <div class="status-badge status-approving">审核中</div>
+                                <div class="header-text">签名：商城通知</div>
+                            </div>
+                            <div class="card-content">
+                                <div class="preview">
+                                    <div class="preview-overlay">
+                                        <div class="overlay-action" data-action="preview"><span class="overlay-icon">看</span><span>预览</span></div>
+                                        <div class="overlay-action" data-action="copy"><span class="overlay-icon">复</span><span>复制</span></div>
+                                    </div>
+                                    <div class="preview-media theme-orange">
+                                        <span class="media-chip">订单物流</span>
+                                        <div class="media-decoration"></div>
+                                    </div>
+                                    <div class="preview-body">
+                                        <div class="preview-title">您的订单已发货，请注意查收</div>
+                                        <div class="preview-desc">包裹已由仓库发出，点击查看物流节点和预计送达时间。</div>
+                                        <div class="preview-actions">
+                                            <div class="preview-action-btn primary">查看物流</div>
+                                            <div class="preview-action-btn">联系客服</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-info">
+                                    <div class="info-row"><span class="info-label">模板名称:</span><span class="info-value">订单发货提醒</span></div>
+                                    <div class="info-row"><span class="info-label">模板ID:</span><span class="info-value">8931818415931392</span><span class="info-copy">ID</span></div>
+                                    <div class="info-row"><span class="info-label">模板用途:</span><span class="info-value"><span class="purpose-tag purpose-trial">试商用</span></span></div>
+                                    <div class="info-row"><span class="info-label">绑定域名:</span><span class="info-value">notice.mwmsg.cn</span></div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="card-item" data-name="账单待支付提醒" data-id="8922361417121792" data-status="审核未通过" data-domain="pay.mwmsg.cn" data-purpose="商用">
+                            <div class="card-header">
+                                <div class="status-badge status-disapproved">审核未通过</div>
+                                <div class="header-text">签名：账单服务</div>
+                            </div>
+                            <div class="card-content">
+                                <div class="preview">
+                                    <div class="preview-overlay">
+                                        <div class="overlay-action" data-action="preview"><span class="overlay-icon">看</span><span>预览</span></div>
+                                        <div class="overlay-action" data-action="edit"><span class="overlay-icon">编</span><span>编辑</span></div>
+                                        <div class="overlay-action" data-action="copy"><span class="overlay-icon">复</span><span>复制</span></div>
+                                        <div class="overlay-action" data-action="delete"><span class="overlay-icon">删</span><span>删除</span></div>
+                                    </div>
+                                    <div class="preview-media theme-orange">
+                                        <span class="media-chip">账单提醒</span>
+                                        <div class="media-decoration"></div>
+                                    </div>
+                                    <div class="preview-body">
+                                        <div class="preview-title">您的账单即将到期，请及时支付</div>
+                                        <div class="preview-desc">本期账单将于明日到期，点击可查看账单详情并完成支付。</div>
+                                        <div class="preview-actions">
+                                            <div class="preview-action-btn primary">去支付</div>
+                                            <div class="preview-action-btn">查看账单</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-info">
+                                    <div class="info-row"><span class="info-label">模板名称:</span><span class="info-value">账单待支付提醒</span></div>
+                                    <div class="info-row"><span class="info-label">模板ID:</span><span class="info-value">8922361417121792</span><span class="info-copy">ID</span></div>
+                                    <div class="info-row"><span class="info-label">模板用途:</span><span class="info-value"><span class="purpose-tag purpose-commercial">商用</span></span></div>
+                                    <div class="info-row"><span class="info-label">绑定域名:</span><span class="info-value">pay.mwmsg.cn</span></div>
+                                    <div class="info-row"><span class="info-label">审核意见:</span><span class="info-value remark-error">审核文案含绝对化表述，请调整后重新提交。</span></div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="card-item" data-name="服务续费提醒" data-id="8886493997580289" data-status="审核通过" data-domain="service.mwmsg.cn" data-purpose="商用">
+                            <div class="card-header">
+                                <div class="status-badge status-approved">审核通过</div>
+                                <div class="header-text">签名：客户服务</div>
+                            </div>
+                            <div class="card-content">
+                                <div class="preview">
+                                    <div class="preview-overlay">
+                                        <div class="overlay-action" data-action="preview"><span class="overlay-icon">看</span><span>预览</span></div>
+                                        <div class="overlay-action" data-action="copy"><span class="overlay-icon">复</span><span>复制</span></div>
+                                        <div class="overlay-action" data-action="delete"><span class="overlay-icon">删</span><span>删除</span></div>
+                                    </div>
+                                    <div class="preview-media theme-green">
+                                        <span class="media-chip">服务续费</span>
+                                        <div class="media-decoration"></div>
+                                    </div>
+                                    <div class="preview-body">
+                                        <div class="preview-title">您的服务即将到期，续费可继续使用</div>
+                                        <div class="preview-desc">当前服务将在 3 天后失效，续费后功能与权益将保持连续不中断。</div>
+                                        <div class="preview-actions">
+                                            <div class="preview-action-btn primary">立即续费</div>
+                                            <div class="preview-action-btn">查看权益</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-info">
+                                    <div class="info-row"><span class="info-label">模板名称:</span><span class="info-value">服务续费提醒</span></div>
+                                    <div class="info-row"><span class="info-label">模板ID:</span><span class="info-value">8886493997580289</span><span class="info-copy">ID</span></div>
+                                    <div class="info-row"><span class="info-label">模板用途:</span><span class="info-value"><span class="purpose-tag purpose-commercial">商用</span></span></div>
+                                    <div class="info-row"><span class="info-label">绑定域名:</span><span class="info-value">service.mwmsg.cn</span></div>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                    <div class="empty-state" id="emptyState">暂无符合条件的模板，请调整筛选条件后重试。</div>
+
+                    <div class="pagination">
+                        <span>共 12 条</span>
+                        <span class="page-chip">‹</span>
+                        <span class="page-chip active">1</span>
+                        <span class="page-chip">2</span>
+                        <span class="page-chip">3</span>
+                        <span class="page-chip">›</span>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        (function () {
+            var nameInput = document.getElementById('filterName');
+            var idInput = document.getElementById('filterId');
+            var statusSelect = document.getElementById('filterStatus');
+            var domainInput = document.getElementById('filterDomain');
+            var purposeSelect = document.getElementById('filterPurpose');
+            var searchBtn = document.getElementById('searchBtn');
+            var resetBtn = document.getElementById('resetBtn');
+            var cards = Array.prototype.slice.call(document.querySelectorAll('.card-item'));
+            var emptyState = document.getElementById('emptyState');
+
+            // 当前操作的模板卡片
+            var currentCard = null;
+
+            // ========== 预览功能 ==========
+            window.previewTemplate = function(card) {
+                var templateId = card.dataset.id;
+                // 跳转到预览页面
+                window.location.href = 'P01-3_编辑模板.html?id=' + templateId + '&mode=preview';
+            };
+
+            // ========== 复制功能 ==========
+            window.openCopyModal = function(card) {
+                var templateId = card.dataset.id;
+                // 跳转到复制页面
+                window.location.href = 'P01-2_复制模板.html?id=' + templateId;
+            };
+
+            // ========== 编辑功能 ==========
+            window.openEditModal = function(card) {
+                var templateId = card.dataset.id;
+                // 跳转到编辑页面
+                window.location.href = 'P01-3_编辑模板.html?id=' + templateId + '&mode=edit';
+            };
+
+            // ========== 删除功能 ==========
+            window.openDeleteModal = function(card) {
+                currentCard = card;
+                var templateName = card.dataset.name;
+
+                if (confirm('确认删除模板 "' + templateName + '" 吗？')) {
+                    // 从DOM中移除卡片
+                    currentCard.style.opacity = '0';
+                    currentCard.style.transform = 'scale(0.9)';
+                    setTimeout(function() {
+                        currentCard.remove();
+                        // 检查是否还有卡片
+                        var remainingCards = document.querySelectorAll('.card-item:not(.hidden)');
+                        if (remainingCards.length === 0) {
+                            emptyState.classList.add('show');
+                        }
+                    }, 300);
+
+                    alert('模板已删除');
+                }
+            };
+
+            // ========== 初始化卡片交互 ==========
+            function initCardInteractions() {
+                document.querySelectorAll('.card-item').forEach(function(card) {
+                    var overlay = card.querySelector('.preview-overlay');
+                    if (!overlay) return;
+
+                    // 为每个操作按钮添加点击事件
+                    overlay.querySelectorAll('.overlay-action').forEach(function(action) {
+                        action.onclick = function(e) {
+                            e.stopPropagation();
+                            var actionType = this.getAttribute('data-action');
+                            switch(actionType) {
+                                case 'preview':
+                                    previewTemplate(card);
+                                    break;
+                                case 'copy':
+                                    openCopyModal(card);
+                                    break;
+                                case 'edit':
+                                    openEditModal(card);
+                                    break;
+                                case 'delete':
+                                    openDeleteModal(card);
+                                    break;
+                            }
+                        };
+                    });
+                });
+            }
+
+            // ========== 筛选功能 ==========
+            function applyFilters() {
+                var nameValue = nameInput.value.trim();
+                var idValue = idInput.value.trim();
+                var statusValue = statusSelect.value;
+                var domainValue = domainInput.value.trim();
+                var purposeValue = purposeSelect.value;
+                var visibleCount = 0;
+
+                cards.forEach(function (card) {
+                    var matched =
+                        (!nameValue || card.dataset.name.indexOf(nameValue) > -1) &&
+                        (!idValue || card.dataset.id.indexOf(idValue) > -1) &&
+                        (!statusValue || card.dataset.status === statusValue) &&
+                        (!domainValue || card.dataset.domain.indexOf(domainValue) > -1) &&
+                        (!purposeValue || card.dataset.purpose === purposeValue);
+
+                    card.classList.toggle('hidden', !matched);
+                    if (matched) visibleCount += 1;
+                });
+
+                emptyState.classList.toggle('show', visibleCount === 0);
+            }
+
+            function resetFilters() {
+                nameInput.value = '';
+                idInput.value = '';
+                statusSelect.value = '';
+                domainInput.value = '';
+                purposeSelect.value = '';
+                applyFilters();
+            }
+
+            searchBtn.addEventListener('click', applyFilters);
+            resetBtn.addEventListener('click', resetFilters);
+
+            // 初始化
+            initCardInteractions();
+        })();
+    </script>
+</body>
+</html>

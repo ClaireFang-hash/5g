@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>发送记录 - 增值阅信一期（管理后台）</title>
+    <link rel="stylesheet" href="https://unpkg.com/element-ui@2.15.6/lib/theme-chalk/index.css">
+    <style>
+        :root {
+            --page-bg: #f5f7fb;
+            --panel-bg: #ffffff;
+            --line: #e7ebf3;
+            --text-main: #24344d;
+            --text-sub: #6b778c;
+            --brand: #409eff;
+            --brand-light: #edf5ff;
+            --shadow: 0 8px 24px rgba(31, 45, 61, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+            background: var(--page-bg);
+            color: var(--text-main);
+        }
+
+        .layout {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 232px;
+            background: linear-gradient(180deg, #fbfcff 0%, #f1f5fb 100%);
+            border-right: 1px solid var(--line);
+            padding: 18px 14px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-logo {
+            padding: 6px 10px 18px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #183153;
+        }
+
+        .menu-block + .menu-block {
+            margin-top: 12px;
+        }
+
+        .menu-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            font-size: 14px;
+            color: #56657d;
+        }
+
+        .menu-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .menu-item {
+            display: block;
+            margin: 4px 0;
+            padding: 10px 12px;
+            font-size: 14px;
+            color: #5f6c80;
+            border-radius: 10px;
+            text-decoration: none;
+        }
+
+        .menu-item.active {
+            background: var(--brand-light);
+            color: var(--brand);
+            font-weight: 600;
+        }
+
+        .menu-item.sub-item {
+            padding-left: 28px;
+        }
+
+        /* 嵌套菜单样式 */
+        .menu-list ul {
+            list-style: none;
+            margin: 4px 0;
+            padding: 0;
+        }
+
+        .menu-list ul .menu-item {
+            font-size: 13px;
+            padding: 8px 12px 8px 32px;
+        }
+
+        .menu-list ul .menu-item.sub-item {
+            padding-left: 48px;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 24px;
+            padding: 0 24px;
+            background: rgba(255, 255, 255, 0.88);
+            border-bottom: 1px solid var(--line);
+            box-shadow: 0 4px 14px rgba(36, 52, 77, 0.04);
+            color: #52637a;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 18px 20px 24px;
+        }
+
+        .breadcrumb {
+            margin-bottom: 14px;
+            font-size: 13px;
+            color: #98a2b3;
+        }
+
+        .page-title-wrap {
+            margin-bottom: 16px;
+            padding: 4px 2px 0;
+        }
+
+        .page-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: #20314f;
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .search-panel {
+            padding: 18px 18px 4px;
+            margin-bottom: 16px;
+        }
+
+        .list-panel {
+            padding: 18px;
+        }
+
+        .filter-col-item {
+            margin-bottom: 18px;
+        }
+
+        .filter-col-middle-item {
+            display: flex;
+            align-items: center;
+        }
+
+        .table-page-search-submitButtons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding-left: 20px;
+        }
+
+        .pagination-container {
+            margin-top: 20px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        @media (max-width: 960px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .topbar {
+                justify-content: space-between;
+                padding: 0 16px;
+            }
+
+            .content {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="layout">
+            <aside class="sidebar">
+                <div class="sidebar-logo">阅信云 · 管理后台</div>
+
+                <!-- 客户端模块 -->
+                <div class="menu-block">
+                    <div class="menu-title">
+                        <span>客户端</span>
+                        <i class="el-icon-arrow-down"></i>
+                    </div>
+                    <ul class="menu-list">
+                        <li>
+                            <span class="menu-item">增值阅信</span>
+                            <ul class="menu-list">
+                                <li><a class="menu-item" href="P01_模板管理.html">模板管理</a></li>
+                                <li><a class="menu-item" href="P03_消息发送.html">消息发送</a></li>
+                                <li><a class="menu-item" href="P04_发送记录.html">发送记录</a></li>
+                                <li><a class="menu-item" href="P05_发送任务.html">发送任务</a></li>
+                                <li>
+                                    <span class="menu-item">统计查询</span>
+                                    <ul class="menu-list">
+                                        <li><a class="menu-item sub-item" href="P06-1_发送统计.html">发送统计</a></li>
+                                        <li><a class="menu-item sub-item" href="P06-2_增值阅信模板效果统计.html">模板效果统计</a></li>
+                                    </ul>
+                                </li>
+                                <li><a class="menu-item" href="P02_域名申请.html" style="color: #909399;">域名申请</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 管理后台模块 -->
+                <div class="menu-block">
+                    <div class="menu-title">
+                        <span>管理后台</span>
+                        <i class="el-icon-arrow-down"></i>
+                    </div>
+                    <ul class="menu-list">
+                        <li><a class="menu-item" href="B01_增值阅信模板管理.html">增值阅信模板管理</a></li>
+                        <li><a class="menu-item" href="B04_发送任务.html">发送任务</a></li>
+                        <li><a class="menu-item active" href="B05_发送记录.html">发送记录</a></li>
+                        <li>
+                            <span class="menu-item">统计查询</span>
+                            <ul class="menu-list">
+                                <li><a class="menu-item sub-item" href="B06-1_发送统计.html">发送统计</a></li>
+                                <li><a class="menu-item sub-item" href="B06-2_增值阅信模板效果统计.html">模板效果统计</a></li>
+                            </ul>
+                        </li>
+                        <li><a class="menu-item" href="B07_短链生成明细.html">短链生成明细</a></li>
+                        <li><a class="menu-item" href="B03_域名管理.html">域名管理</a></li>
+                        <li><a class="menu-item" href="B02_渠道管理.html">渠道管理</a></li>
+                    </ul>
+                </div>
+            </aside>
+
+            <main class="main">
+                <div class="topbar">
+                    <span>管理员</span>
+                    <i class="el-icon-switch-button"></i>
+                </div>
+
+                <div class="content">
+                    <div class="breadcrumb">首页 / 增值阅信 / 发送记录</div>
+
+                    <div class="page-title-wrap">
+                        <h1 class="page-title">发送记录</h1>
+                    </div>
+
+                    <!-- 页签切换 -->
+                    <el-tabs v-model="activeTab" @tab-click="handleTabClick">
+                        <el-tab-pane label="发送记录" name="send">
+                            <!-- 发送记录查询条件 -->
+                            <div class="panel search-panel">
+                                <el-form :inline="true" size="small">
+                                    <el-row :gutter="20">
+                                        <el-col :span="6">
+                                            <el-form-item label="企业名称">
+                                                <el-input placeholder="请输入企业名称" v-model="sendQueryForm.enterpriseName" clearable></el-input>
+                                            </el-form-item>
+                                        </el-col>
+                                        <el-col :span="6">
+                                            <el-form-item label="发送账号">
+                                                <el-input placeholder="请输入发送账号" v-model="sendQueryForm.account" clearable></el-input>
+                                            </el-form-item>
+                                        </el-col>
+                                        <el-col :span="6">
+                                            <el-form-item label="手机号">
+                                                <el-input placeholder="请输入手机号" v-model="sendQueryForm.phone" clearable></el-input>
+                                            </el-form-item>
+                                        </el-col>
+                                        <el-col :span="6">
+                                            <el-form-item label="发送方式">
+                                                <el-select placeholder="请选择" v-model="sendQueryForm.sendType" clearable style="width: 100%;">
+                                                    <el-option label="全部" value=""></el-option>
+                                                    <el-option label="Web发送" value="web"></el-option>
+                                                    <el-option label="接口发送" value="api"></el-option>
+                                                </el-select>
+                                            </el-form-item>
+                                        </el-col>
+                                    </el-row>
+                                    <el-row :gutter="20">
+                                        <el-col :span="6">
+                                            <el-form-item label="发送类型">
+                                                <el-select placeholder="请选择" v-model="sendQueryForm.messageType" clearable style="width: 100%;">
+                                                    <el-option label="全部" value=""></el-option>
+                                                    <el-option label="增值阅信" value="value_add"></el-option>
+                                                    <el-option label="文本消息" value="text"></el-option>
+                                                </el-select>
+                                            </el-form-item>
+                                        </el-col>
+                                        <el-col :span="6">
+                                            <el-form-item label="发送结果">
+                                                <el-select placeholder="请选择" v-model="sendQueryForm.sendResult" clearable style="width: 100%;">
+                                                    <el-option label="全部" value=""></el-option>
+                                                    <el-option label="成功" value="success"></el-option>
+                                                    <el-option label="失败" value="fail"></el-option>
+                                                    <el-option label="未知" value="unknown"></el-option>
+                                                </el-select>
+                                            </el-form-item>
+                                        </el-col>
+                                        <el-col :span="12">
+                                            <el-form-item label="时间范围">
+                                                <el-date-picker
+                                                    v-model="sendQueryForm.timeRange"
+                                                    type="datetimerange"
+                                                    range-separator="至"
+                                                    start-placeholder="开始时间"
+                                                    end-placeholder="结束时间"
+                                                    style="width: 100%;"
+                                                    value-format="yyyy-MM-dd HH:mm:ss">
+                                                </el-date-picker>
+                                            </el-form-item>
+                                        </el-col>
+                                    </el-row>
+                                    <el-row :gutter="20">
+                                        <el-col :span="24" class="table-page-search-submitButtons">
+                                            <el-button type="primary" size="small" icon="el-icon-search">查询</el-button>
+                                            <el-button size="small" icon="el-icon-refresh-left">重置</el-button>
+                                            <el-button type="success" size="small" icon="el-icon-download">导出</el-button>
+                                        </el-col>
+                                    </el-row>
+                                </el-form>
+                            </div>
+
+                            <!-- 发送记录列表 -->
+                            <div class="panel list-panel">
+                                <el-table
+                                    :data="sendRecordList"
+                                    style="width: 100%"
+                                    border
+                                    stripe
+                                    v-loading="sendLoading">
+                                    <el-table-column prop="enterpriseName" label="企业名称" width="180" fixed></el-table-column>
+                                    <el-table-column prop="phone" label="手机号" width="140"></el-table-column>
+                                    <el-table-column prop="account" label="发送账号" width="140"></el-table-column>
+                                    <el-table-column prop="templateName" label="模板名称" width="200" show-overflow-tooltip></el-table-column>
+                                    <el-table-column prop="sendType" label="发送方式" width="100">
+                                        <template slot-scope="scope">
+                                            <el-tag :type="scope.row.sendType === 'web' ? 'primary' : 'success'" size="small">
+                                                {{ scope.row.sendType === 'web' ? 'Web发送' : '接口发送' }}
+                                            </el-tag>
+                                        </template>
+                                    </el-table-column>
+                                    <el-table-column prop="messageType" label="发送类型" width="120">
+                                        <template slot-scope="scope">
+                                            <el-tag :type="scope.row.messageType === 'value_add' ? 'primary' : 'info'" size="small">
+                                                {{ scope.row.messageType === 'value_add' ? '增值阅信' : '文本消息' }}
+                                            </el-tag>
+                                        </template>
+                                    </el-table-column>
+                                    <el-table-column prop="sendResult" label="发送结果" width="100">
+                                        <template slot-scope="scope">
+                                            <el-tag :type="getSendResultType(scope.row.sendResult)" size="small">
+                                                {{ scope.row.sendResult }}
+                                            </el-tag>
+                                        </template>
+                                    </el-table-column>
+                                    <el-table-column prop="statusCode" label="状态码" width="120"></el-table-column>
+                                    <el-table-column prop="statusDesc" label="状态码释义" min-width="200" show-overflow-tooltip></el-table-column>
+                                    <el-table-column prop="parseSuccess" label="是否解析成功" width="120">
+                                        <template slot-scope="scope">
+                                            <span v-if="scope.row.messageType === 'text'">-</span>
+                                            <el-tag v-else :type="scope.row.parseSuccess === '是' ? 'success' : 'danger'" size="small">
+                                                {{ scope.row.parseSuccess }}
+                                            </el-tag>
+                                        </template>
+                                    </el-table-column>
+                                    <el-table-column prop="sendTime" label="发送时间" width="180"></el-table-column>
+                                </el-table>
+
+                                <div class="pagination-container">
+                                    <el-pagination
+                                        @size-change="handleSendSizeChange"
+                                        @current-change="handleSendCurrentChange"
+                                        :current-page="sendPageInfo.currentPage"
+                                        :page-sizes="[10, 20, 50, 100]"
+                                        :page-size="sendPageInfo.pageSize"
+                                        layout="total, sizes, prev, pager, next, jumper"
+                                        :total="sendPageInfo.total">
+                                    </el-pagination>
+                                </div>
+                            </div>
+                        </el-tab-pane>
+
+                        <el-tab-pane label="上行记录" name="uplink">
+                            <!-- 上行记录内容 -->
+                            <div class="panel search-panel">
+                                <el-form :inline="true" size="small">
+                                    <el-row :gutter="20">
+                                        <el-col :span="6">
+                                            <el-form-item label="企业名称">
+                                                <el-input placeholder="请输入企业名称" v-model="uplinkQueryForm.enterpriseName" clearable></el-input>
+                                            </el-form-item>
+                                        </el-col>
+                                        <el-col :span="6">
+                                            <el-form-item label="手机号">
+                                                <el-input placeholder="请输入手机号" v-model="uplinkQueryForm.phone" clearable></el-input>
+                                            </el-form-item>
+                                        </el-col>
+                                        <el-col :span="6">
+                                            <el-form-item label="发送账号">
+                                                <el-input placeholder="请输入发送账号" v-model="uplinkQueryForm.account" clearable></el-input>
+                                            </el-form-item>
+                                        </el-col>
+                                        <el-col :span="6">
+                                            <el-form-item label="发送方式">
+                                                <el-select placeholder="请选择" v-model="uplinkQueryForm.sendType" clearable style="width: 100%;">
+                                                    <el-option label="全部" value=""></el-option>
+                                                    <el-option label="Web发送" value="web"></el-option>
+                                                    <el-option label="接口发送" value="api"></el-option>
+                                                </el-select>
+                                            </el-form-item>
+                                        </el-col>
+                                    </el-row>
+                                    <el-row :gutter="20">
+                                        <el-col :span="12">
+                                            <el-form-item label="上行时间">
+                                                <el-date-picker
+                                                    v-model="uplinkQueryForm.timeRange"
+                                                    type="datetimerange"
+                                                    range-separator="至"
+                                                    start-placeholder="开始时间"
+                                                    end-placeholder="结束时间"
+                                                    style="width: 100%;"
+                                                    value-format="yyyy-MM-dd HH:mm:ss">
+                                                </el-date-picker>
+                                            </el-form-item>
+                                        </el-col>
+                                        <el-col :span="12" class="table-page-search-submitButtons">
+                                            <el-button type="primary" size="small" icon="el-icon-search">查询</el-button>
+                                            <el-button size="small" icon="el-icon-refresh-left">重置</el-button>
+                                            <el-button type="success" size="small" icon="el-icon-download">导出</el-button>
+                                        </el-col>
+                                    </el-row>
+                                </el-form>
+                            </div>
+
+                            <div class="panel list-panel">
+                                <el-table
+                                    :data="uplinkRecordList"
+                                    style="width: 100%"
+                                    border
+                                    stripe
+                                    v-loading="uplinkLoading">
+                                    <el-table-column prop="enterpriseName" label="企业名称" width="180" fixed></el-table-column>
+                                    <el-table-column prop="uplinkTime" label="上行时间" width="180"></el-table-column>
+                                    <el-table-column prop="phone" label="手机号" width="140"></el-table-column>
+                                    <el-table-column prop="account" label="发送账号" width="140"></el-table-column>
+                                    <el-table-column prop="content" label="上行内容" min-width="300" show-overflow-tooltip></el-table-column>
+                                </el-table>
+
+                                <div class="pagination-container">
+                                    <el-pagination
+                                        @size-change="handleUplinkSizeChange"
+                                        @current-change="handleUplinkCurrentChange"
+                                        :current-page="uplinkPageInfo.currentPage"
+                                        :page-sizes="[10, 20, 50, 100]"
+                                        :page-size="uplinkPageInfo.pageSize"
+                                        layout="total, sizes, prev, pager, next, jumper"
+                                        :total="uplinkPageInfo.total">
+                                    </el-pagination>
+                                </div>
+                            </div>
+                        </el-tab-pane>
+                    </el-tabs>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/vue@2.6.14/dist/vue.js"></script>
+    <script src="https://unpkg.com/element-ui@2.15.6/lib/index.js"></script>
+    <script>
+        new Vue({
+            el: '#app',
+            data() {
+                return {
+                    activeTab: 'send',
+                    sendLoading: false,
+                    uplinkLoading: false,
+                    // 发送记录查询条件
+                    sendQueryForm: {
+                        enterpriseName: '',
+                        account: '',
+                        phone: '',
+                        sendType: '',
+                        messageType: '',
+                        sendResult: '',
+                        timeRange: []
+                    },
+                    sendPageInfo: {
+                        currentPage: 1,
+                        pageSize: 20,
+                        total: 0
+                    },
+                    sendRecordList: [
+                        {
+                            enterpriseName: '测试企业A',
+                            phone: '138****0001',
+                            account: 'account001',
+                            templateName: '会员通知模板',
+                            sendType: 'web',
+                            messageType: 'value_add',
+                            sendResult: '成功',
+                            statusCode: 'DELIVRD',
+                            statusDesc: '发送成功',
+                            parseSuccess: '是',
+                            sendTime: '2024-01-01 12:00:05'
+                        },
+                        {
+                            enterpriseName: '测试企业B',
+                            phone: '138****0002',
+                            account: 'account002',
+                            templateName: '营销推广模板',
+                            sendType: 'api',
+                            messageType: 'text',
+                            sendResult: '失败',
+                            statusCode: 'UNDELIV',
+                            statusDesc: '发送失败',
+                            parseSuccess: '-',
+                            sendTime: '2024-01-02 12:00:06'
+                        },
+                        {
+                            enterpriseName: '测试企业C',
+                            phone: '138****0003',
+                            account: 'account003',
+                            templateName: '验证码通知模板',
+                            sendType: 'web',
+                            messageType: 'value_add',
+                            sendResult: '未知',
+                            statusCode: 'UNKNOWN',
+                            statusDesc: '状态未知',
+                            parseSuccess: '否',
+                            sendTime: '2024-01-03 12:00:07'
+                        }
+                    ],
+                    // 上行记录查询条件
+                    uplinkQueryForm: {
+                        enterpriseName: '',
+                        phone: '',
+                        account: '',
+                        sendType: '',
+                        timeRange: []
+                    },
+                    uplinkPageInfo: {
+                        currentPage: 1,
+                        pageSize: 20,
+                        total: 0
+                    },
+                    uplinkRecordList: [
+                        {
+                            enterpriseName: '测试企业A',
+                            uplinkTime: '2024-01-01 13:00:00',
+                            phone: '138****0001',
+                            account: 'account001',
+                            content: '回复1'
+                        },
+                        {
+                            enterpriseName: '测试企业B',
+                            uplinkTime: '2024-01-02 14:00:00',
+                            phone: '138****0002',
+                            account: 'account002',
+                            content: '回复内容测试'
+                        },
+                        {
+                            enterpriseName: '测试企业C',
+                            uplinkTime: '2024-01-03 15:00:00',
+                            phone: '138****0003',
+                            account: 'account003',
+                            content: '退订'
+                        }
+                    ]
+                }
+            },
+            methods: {
+                handleTabClick(tab) {
+                    console.log('切换到:', tab.label)
+                },
+                getSendResultType(result) {
+                    const resultMap = {
+                        '成功': 'success',
+                        '失败': 'danger',
+                        '未知': 'warning'
+                    }
+                    return resultMap[result] || 'info'
+                },
+                handleSendSizeChange(val) {
+                    this.sendPageInfo.pageSize = val
+                    this.loadSendData()
+                },
+                handleSendCurrentChange(val) {
+                    this.sendPageInfo.currentPage = val
+                    this.loadSendData()
+                },
+                loadSendData() {
+                    this.sendLoading = true
+                    setTimeout(() => {
+                        this.sendPageInfo.total = 3
+                        this.sendLoading = false
+                    }, 500)
+                },
+                handleUplinkSizeChange(val) {
+                    this.uplinkPageInfo.pageSize = val
+                    this.loadUplinkData()
+                },
+                handleUplinkCurrentChange(val) {
+                    this.uplinkPageInfo.currentPage = val
+                    this.loadUplinkData()
+                },
+                loadUplinkData() {
+                    this.uplinkLoading = true
+                    setTimeout(() => {
+                        this.uplinkPageInfo.total = 3
+                        this.uplinkLoading = false
+                    }, 500)
+                }
+            },
+            mounted() {
+                this.loadSendData()
+                this.loadUplinkData()
+            }
+        })
+    </script>
+</body>
+</html>

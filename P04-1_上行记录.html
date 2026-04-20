@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>上行记录 - 增值阅信</title>
+    <link rel="stylesheet" href="https://unpkg.com/element-ui@2.15.6/lib/theme-chalk/index.css">
+    <style>
+        :root {
+            --page-bg: #f5f7fb;
+            --panel-bg: #ffffff;
+            --line: #e7ebf3;
+            --text-main: #24344d;
+            --text-sub: #6b778c;
+            --brand: #409eff;
+            --brand-light: #edf5ff;
+            --shadow: 0 8px 24px rgba(31, 45, 61, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+            background: var(--page-bg);
+            color: var(--text-main);
+        }
+
+        .layout {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 232px;
+            background: linear-gradient(180deg, #fbfcff 0%, #f1f5fb 100%);
+            border-right: 1px solid var(--line);
+            padding: 18px 14px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-logo {
+            padding: 6px 10px 18px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #183153;
+        }
+
+        .menu-block + .menu-block {
+            margin-top: 12px;
+        }
+
+        .menu-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            font-size: 14px;
+            color: #56657d;
+        }
+
+        .menu-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .menu-item {
+            display: block;
+            margin: 4px 0;
+            padding: 10px 12px;
+            font-size: 14px;
+            color: #5f6c80;
+            border-radius: 10px;
+            text-decoration: none;
+        }
+
+        .menu-item.active {
+            background: var(--brand-light);
+            color: var(--brand);
+            font-weight: 600;
+        }
+
+        .menu-item.sub-item {
+            padding-left: 28px;
+        }
+
+        /* 嵌套菜单样式 */
+        .menu-list ul {
+            list-style: none;
+            margin: 4px 0;
+            padding: 0;
+        }
+
+        .menu-list ul .menu-item {
+            font-size: 13px;
+            padding: 8px 12px 8px 32px;
+        }
+
+        .menu-list ul .menu-item.sub-item {
+            padding-left: 48px;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 24px;
+            padding: 0 24px;
+            background: rgba(255, 255, 255, 0.88);
+            border-bottom: 1px solid var(--line);
+            box-shadow: 0 4px 14px rgba(36, 52, 77, 0.04);
+            color: #52637a;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 18px 20px 24px;
+        }
+
+        .breadcrumb {
+            margin-bottom: 14px;
+            font-size: 13px;
+            color: #98a2b3;
+        }
+
+        .page-title-wrap {
+            margin-bottom: 16px;
+            padding: 4px 2px 0;
+        }
+
+        .page-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: #20314f;
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .search-panel {
+            padding: 18px 18px 4px;
+            margin-bottom: 16px;
+        }
+
+        .list-panel {
+            padding: 18px;
+        }
+
+        .filter-col-item {
+            margin-bottom: 18px;
+        }
+
+        .filter-col-middle-item {
+            display: flex;
+            align-items: center;
+        }
+
+        .table-page-search-submitButtons {
+            display: flex;
+            justify-content: flex-start;
+            gap: 10px;
+            padding-left: 0;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .pagination-container {
+            margin-top: 20px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        @media (max-width: 960px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .topbar {
+                justify-content: space-between;
+                padding: 0 16px;
+            }
+
+            .content {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="layout">
+            <aside class="sidebar">
+                <div class="sidebar-logo">阅信云 · 客户端</div>
+
+                <!-- 客户端模块 -->
+                <div class="menu-block">
+                    <div class="menu-title">
+                        <span>客户端</span>
+                        <i class="el-icon-arrow-down"></i>
+                    </div>
+                    <ul class="menu-list">
+                        <li>
+                            <span class="menu-item">增值阅信</span>
+                            <ul class="menu-list">
+                                <li><a class="menu-item" href="P01_模板管理.html">模板管理</a></li>
+                                <li><a class="menu-item" href="P03_消息发送.html">消息发送</a></li>
+                                <li><a class="menu-item" href="P04_发送记录.html">发送记录</a></li>
+                                <li><a class="menu-item" href="P05_发送任务.html">发送任务</a></li>
+                                <li>
+                                    <span class="menu-item">统计查询</span>
+                                    <ul class="menu-list">
+                                        <li><a class="menu-item sub-item" href="P06-1_发送统计.html">发送统计</a></li>
+                                        <li><a class="menu-item sub-item" href="P06-2_增值阅信模板效果统计.html">模板效果统计</a></li>
+                                    </ul>
+                                </li>
+                                <li><a class="menu-item" href="P02_域名申请.html" style="color: #909399;">域名申请</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 管理后台模块 -->
+                <div class="menu-block">
+                    <div class="menu-title">
+                        <span>管理后台</span>
+                        <i class="el-icon-arrow-down"></i>
+                    </div>
+                    <ul class="menu-list">
+                        <li><a class="menu-item" href="B01_增值阅信模板管理.html">增值阅信模板管理</a></li>
+                        <li><a class="menu-item" href="B04_发送任务.html">发送任务</a></li>
+                        <li><a class="menu-item" href="B05_发送记录.html">发送记录</a></li>
+                        <li>
+                            <span class="menu-item">统计查询</span>
+                            <ul class="menu-list">
+                                <li><a class="menu-item sub-item" href="B06-1_发送统计.html">发送统计</a></li>
+                                <li><a class="menu-item sub-item" href="B06-2_增值阅信模板效果统计.html">模板效果统计</a></li>
+                            </ul>
+                        </li>
+                        <li><a class="menu-item" href="B07_短链生成明细.html">短链生成明细</a></li>
+                        <li><a class="menu-item" href="B03_域名管理.html">域名管理</a></li>
+                        <li><a class="menu-item" href="B02_渠道管理.html">渠道管理</a></li>
+                    </ul>
+                </div>
+            </aside>
+
+            <main class="main">
+                <div class="topbar">
+                    <span>学习帮助</span>
+                    <span>18888888888</span>
+                </div>
+                <div class="content">
+                    <div class="breadcrumb">首页 / 增值阅信 / 上行记录</div>
+
+                    <div class="page-title-wrap">
+                        <h1 class="page-title">上行记录</h1>
+                    </div>
+
+                    <section class="panel search-panel">
+                        <el-form :inline="true" :model="query" size="small">
+                            <el-row :gutter="24">
+                                <el-col :md="6" :sm="12" :xs="24">
+                                    <el-form-item label="手机号">
+                                        <el-input v-model.trim="query.phone" placeholder="请输入手机号" clearable></el-input>
+                                    </el-form-item>
+                                </el-col>
+                                <el-col :md="6" :sm="12" :xs="24">
+                                    <el-form-item label="发送账号">
+                                        <el-input v-model.trim="query.account" placeholder="请输入发送账号" clearable></el-input>
+                                    </el-form-item>
+                                </el-col>
+                                <el-col :md="6" :sm="12" :xs="24">
+                                    <el-form-item label="发送方式">
+                                        <el-select v-model="query.method" placeholder="请选择" clearable style="width: 100%;">
+                                            <el-option label="全部" value=""></el-option>
+                                            <el-option label="即时发送" value="1"></el-option>
+                                            <el-option label="定时发送" value="2"></el-option>
+                                        </el-select>
+                                    </el-form-item>
+                                </el-col>
+                                <el-col :md="6" :sm="12" :xs="24">
+                                    <el-form-item label="上行时间">
+                                        <el-date-picker
+                                            v-model="query.upstreamTime"
+                                            type="datetimerange"
+                                            range-separator="至"
+                                            start-placeholder="开始日期"
+                                            end-placeholder="结束日期"
+                                            style="width: 100%;">
+                                        </el-date-picker>
+                                    </el-form-item>
+                                </el-col>
+                            </el-row>
+                            <el-row :gutter="24">
+                                <el-col :span="24" style="text-align: left;">
+                                    <el-button type="primary" icon="el-icon-search" @click="handleSearch">查询</el-button>
+                                    <el-button icon="el-icon-refresh-left" @click="handleReset">重置</el-button>
+                                </el-col>
+                            </el-row>
+                        </el-form>
+                    </section>
+
+                    <div class="toolbar">
+                        <el-button type="primary" size="small" icon="el-icon-download" @click="handleExport">导出</el-button>
+                    </div>
+
+                    <section class="panel list-panel">
+                        <el-table v-loading="loading" border :data="tableData" fit highlight-current-row style="width: 100%;">
+                            <el-table-column label="序号" width="60" type="index"></el-table-column>
+                            <el-table-column prop="upstreamTime" label="上行时间" width="160"></el-table-column>
+                            <el-table-column prop="phone" label="手机号" width="130"></el-table-column>
+                            <el-table-column prop="account" label="发送账号" width="140"></el-table-column>
+                            <el-table-column prop="content" label="上行内容" min-width="300" show-overflow-tooltip></el-table-column>
+                        </el-table>
+
+                        <div class="pagination-container">
+                            <el-pagination
+                                background
+                                layout="total, prev, pager, next"
+                                :total="total"
+                                :page-size="pageSize"
+                                :current-page="currentPage">
+                            </el-pagination>
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/vue@2.6.14/dist/vue.js"></script>
+    <script src="https://unpkg.com/element-ui@2.15.6/lib/index.js"></script>
+    <script>
+        new Vue({
+            el: '#app',
+            data() {
+                return {
+                    loading: false,
+                    query: {
+                        phone: '',
+                        account: '',
+                        method: '',
+                        upstreamTime: ''
+                    },
+                    tableData: [
+                        {
+                            upstreamTime: '2025-04-20 11:00:00',
+                            phone: '13800138000',
+                            account: 'account001',
+                            content: 'Y'
+                        },
+                        {
+                            upstreamTime: '2025-04-20 11:05:00',
+                            phone: '13900139000',
+                            account: 'account001',
+                            content: '退订'
+                        },
+                        {
+                            upstreamTime: '2025-04-20 11:10:00',
+                            phone: '13700137000',
+                            account: 'account002',
+                            content: '1'
+                        },
+                        {
+                            upstreamTime: '2025-04-20 11:15:00',
+                            phone: '13600136000',
+                            account: 'account001',
+                            content: '好的，已了解'
+                        },
+                        {
+                            upstreamTime: '2025-04-20 11:20:00',
+                            phone: '13500135000',
+                            account: 'account002',
+                            content: 'TD'
+                        },
+                        {
+                            upstreamTime: '2025-04-20 11:25:00',
+                            phone: '13400134000',
+                            account: 'account001',
+                            content: '是的，我需要'
+                        },
+                        {
+                            upstreamTime: '2025-04-20 11:30:00',
+                            phone: '13300133000',
+                            account: 'account002',
+                            content: '取消'
+                        }
+                    ],
+                    total: 7,
+                    pageSize: 20,
+                    currentPage: 1
+                };
+            },
+            methods: {
+                handleSearch() {
+                    this.loading = true;
+                    setTimeout(() => {
+                        this.loading = false;
+                        this.$message.success('查询成功');
+                    }, 500);
+                },
+                handleReset() {
+                    this.query = {
+                        phone: '',
+                        account: '',
+                        method: '',
+                        upstreamTime: ''
+                    };
+                    this.$message.info('已重置筛选条件');
+                },
+                handleExport() {
+                    this.$confirm('确认导出当前查询结果吗？', '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'warning'
+                    }).then(() => {
+                        this.$message.success('导出成功');
+                    }).catch(() => {});
+                }
+            }
+        });
+    </script>
+</body>
+</html>

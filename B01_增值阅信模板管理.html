@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>增值阅信模板管理 - 智能短信一期（管理后台）</title>
+    <link rel="stylesheet" href="https://unpkg.com/element-ui@2.15.6/lib/theme-chalk/index.css">
+    <style>
+        :root {
+            --page-bg: #f5f7fb;
+            --panel-bg: #ffffff;
+            --line: #e7ebf3;
+            --text-main: #24344d;
+            --text-sub: #6b778c;
+            --brand: #409eff;
+            --brand-light: #edf5ff;
+            --shadow: 0 8px 24px rgba(31, 45, 61, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+            background: var(--page-bg);
+            color: var(--text-main);
+        }
+
+        .layout {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 232px;
+            background: linear-gradient(180deg, #fbfcff 0%, #f1f5fb 100%);
+            border-right: 1px solid var(--line);
+            padding: 18px 14px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-logo {
+            padding: 6px 10px 18px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #183153;
+        }
+
+        .menu-block + .menu-block {
+            margin-top: 12px;
+        }
+
+        .menu-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            font-size: 14px;
+            color: #56657d;
+        }
+
+        .menu-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .menu-item {
+            display: block;
+            margin: 4px 0;
+            padding: 10px 12px;
+            font-size: 14px;
+            color: #5f6c80;
+            border-radius: 10px;
+            text-decoration: none;
+        }
+
+        .menu-item.active {
+            background: var(--brand-light);
+            color: var(--brand);
+            font-weight: 600;
+        }
+
+        .menu-item.sub-item {
+            padding-left: 28px;
+        }
+
+        /* 嵌套菜单样式 */
+        .menu-list ul {
+            list-style: none;
+            margin: 4px 0;
+            padding: 0;
+        }
+
+        .menu-list ul .menu-item {
+            font-size: 13px;
+            padding: 8px 12px 8px 32px;
+        }
+
+        .menu-list ul .menu-item.sub-item {
+            padding-left: 48px;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 24px;
+            padding: 0 24px;
+            background: rgba(255, 255, 255, 0.88);
+            border-bottom: 1px solid var(--line);
+            box-shadow: 0 4px 14px rgba(36, 52, 77, 0.04);
+            color: #52637a;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 18px 20px 24px;
+        }
+
+        .breadcrumb {
+            margin-bottom: 14px;
+            font-size: 13px;
+            color: #98a2b3;
+        }
+
+        .page-title-wrap {
+            margin-bottom: 16px;
+            padding: 4px 2px 0;
+        }
+
+        .page-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: #20314f;
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .search-panel {
+            padding: 18px 18px 4px;
+            margin-bottom: 16px;
+        }
+
+        .list-panel {
+            padding: 18px;
+        }
+
+        .pagination-container {
+            margin-top: 20px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .status-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .status-tag.pending {
+            background: #fef0f0;
+            color: #f56c6c;
+        }
+
+        .status-tag.reviewing {
+            background: #e6f7ff;
+            color: #409eff;
+        }
+
+        .status-tag.approved {
+            background: #f0f9ff;
+            color: #67c23a;
+        }
+
+        .status-tag.rejected {
+            background: #fdf6ec;
+            color: #e6a23c;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .template-list {
+            margin-bottom: 20px;
+        }
+
+        .template-card {
+            background: #fff;
+            border: 1px solid #e7ebf3;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(31, 45, 61, 0.06);
+            transition: all 0.3s;
+        }
+
+        .template-card:hover {
+            box-shadow: 0 4px 16px rgba(31, 45, 61, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #ebeef5;
+        }
+
+        .signature {
+            font-size: 13px;
+            color: #606266;
+        }
+
+        .card-content {
+            margin-bottom: 16px;
+        }
+
+        .preview-area {
+            background: #f5f7fa;
+            border-radius: 8px;
+            padding: 16px;
+            min-height: 120px;
+        }
+
+        .preview-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #303133;
+            margin-bottom: 12px;
+        }
+
+        .preview-content {
+            font-size: 14px;
+            color: #606266;
+            line-height: 1.6;
+        }
+
+        .card-footer {
+            margin-bottom: 12px;
+        }
+
+        .template-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        .info-item .label {
+            color: #909399;
+            margin-right: 8px;
+            min-width: 80px;
+        }
+
+        .info-item .value {
+            color: #606266;
+        }
+
+        .info-item .value.error-text {
+            color: #f56c6c;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+            padding-top: 12px;
+            border-top: 1px solid #ebeef5;
+        }
+
+        .table-page-search-submitButtons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="layout">
+            <aside class="sidebar">
+                <div class="sidebar-logo">阅信云 · 管理后台</div>
+
+                <!-- 客户端模块 -->
+                <div class="menu-block">
+                    <div class="menu-title">
+                        <span>客户端</span>
+                        <i class="el-icon-arrow-down"></i>
+                    </div>
+                    <ul class="menu-list">
+                        <li>
+                            <span class="menu-item">增值阅信</span>
+                            <ul class="menu-list">
+                                <li><a class="menu-item" href="P01_模板管理.html">模板管理</a></li>
+                                <li><a class="menu-item" href="P03_消息发送.html">消息发送</a></li>
+                                <li><a class="menu-item" href="P04_发送记录.html">发送记录</a></li>
+                                <li><a class="menu-item" href="P05_发送任务.html">发送任务</a></li>
+                                <li>
+                                    <span class="menu-item">统计查询</span>
+                                    <ul class="menu-list">
+                                        <li><a class="menu-item sub-item" href="P06-1_发送统计.html">发送统计</a></li>
+                                        <li><a class="menu-item sub-item" href="P06-2_增值阅信模板效果统计.html">模板效果统计</a></li>
+                                    </ul>
+                                </li>
+                                <li><a class="menu-item" href="P02_域名申请.html" style="color: #909399;">域名申请</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 管理后台模块 -->
+                <div class="menu-block">
+                    <div class="menu-title">
+                        <span>管理后台</span>
+                        <i class="el-icon-arrow-down"></i>
+                    </div>
+                    <ul class="menu-list">
+                        <li><a class="menu-item active" href="B01_增值阅信模板管理.html">增值阅信模板管理</a></li>
+                        <li><a class="menu-item" href="B04_发送任务.html">发送任务</a></li>
+                        <li><a class="menu-item" href="B05_发送记录.html">发送记录</a></li>
+                        <li>
+                            <span class="menu-item">统计查询</span>
+                            <ul class="menu-list">
+                                <li><a class="menu-item sub-item" href="B06-1_发送统计.html">发送统计</a></li>
+                                <li><a class="menu-item sub-item" href="B06-2_增值阅信模板效果统计.html">模板效果统计</a></li>
+                            </ul>
+                        </li>
+                        <li><a class="menu-item" href="B07_短链生成明细.html">短链生成明细</a></li>
+                        <li><a class="menu-item" href="B03_域名管理.html">域名管理</a></li>
+                        <li><a class="menu-item" href="B02_渠道管理.html">渠道管理</a></li>
+                    </ul>
+                </div>
+            </aside>
+
+            <main class="main">
+                <div class="topbar">
+                    <span>管理员</span>
+                    <i class="el-icon-switch-button"></i>
+                </div>
+
+                <div class="content">
+                    <div class="breadcrumb">首页 / 增值阅信 / 增值阅信模板管理</div>
+
+                    <div class="page-title-wrap">
+                        <h1 class="page-title">增值阅信模板管理</h1>
+                    </div>
+
+                    <!-- 查询条件 -->
+                    <div class="panel search-panel">
+                        <el-form :inline="true" size="small">
+                            <el-row :gutter="20">
+                                <el-col :span="6">
+                                    <el-form-item label="企业名称">
+                                        <el-input placeholder="请输入企业名称" v-model="queryForm.enterpriseName" clearable></el-input>
+                                    </el-form-item>
+                                </el-col>
+                                <el-col :span="6">
+                                    <el-form-item label="模板名称">
+                                        <el-input placeholder="请输入模板名称" v-model="queryForm.templateName" clearable></el-input>
+                                    </el-form-item>
+                                </el-col>
+                                <el-col :span="6">
+                                    <el-form-item label="模板ID">
+                                        <el-input placeholder="请输入模板ID" v-model="queryForm.templateId" clearable></el-input>
+                                    </el-form-item>
+                                </el-col>
+                                <el-col :span="6">
+                                    <el-form-item label="模板状态">
+                                        <el-select placeholder="请选择" v-model="queryForm.templateStatus" clearable style="width: 100%;">
+                                            <el-option label="全部" value=""></el-option>
+                                            <el-option label="待提交" value="pending"></el-option>
+                                            <el-option label="审核中" value="reviewing"></el-option>
+                                            <el-option label="审核通过" value="approved"></el-option>
+                                            <el-option label="审核未通过" value="rejected"></el-option>
+                                        </el-select>
+                                    </el-form-item>
+                                </el-col>
+                            </el-row>
+                            <el-row :gutter="20">
+                                <el-col :span="6">
+                                    <el-form-item label="动/静态模板">
+                                        <el-select placeholder="请选择" v-model="queryForm.templateType" clearable style="width: 100%;">
+                                            <el-option label="全部" value=""></el-option>
+                                            <el-option label="静态模板" value="static"></el-option>
+                                            <el-option label="动态模板" value="dynamic"></el-option>
+                                        </el-select>
+                                    </el-form-item>
+                                </el-col>
+                                <el-col :span="6">
+                                    <el-form-item label="绑定域名">
+                                        <el-input placeholder="请输入域名" v-model="queryForm.domain" clearable></el-input>
+                                    </el-form-item>
+                                </el-col>
+                                <el-col :span="6">
+                                    <el-form-item label="模板用途">
+                                        <el-select placeholder="请选择" v-model="queryForm.templateUse" clearable style="width: 100%;">
+                                            <el-option label="全部" value=""></el-option>
+                                            <el-option label="商用" value="1"></el-option>
+                                            <el-option label="试商用" value="2"></el-option>
+                                        </el-select>
+                                    </el-form-item>
+                                </el-col>
+                                <el-col :span="6" class="table-page-search-submitButtons">
+                                    <el-button type="primary" size="small" icon="el-icon-search">查询</el-button>
+                                    <el-button size="small" icon="el-icon-refresh-left">重置</el-button>
+                                </el-col>
+                            </el-row>
+                        </el-form>
+                    </div>
+
+                    <!-- 操作按钮 -->
+                    <div class="toolbar">
+                        <el-button type="primary" size="small" icon="el-icon-plus" @click="addTemplate">添加模板</el-button>
+                    </div>
+
+                    <!-- 模板卡片列表 -->
+                    <div class="template-list">
+                        <el-row :gutter="20">
+                            <el-col :span="12" v-for="(template, index) in templateList" :key="index">
+                                <div class="template-card" :class="'status-' + template.status">
+                                    <div class="card-header">
+                                        <el-tag :type="getStatusType(template.status)" size="small">{{ template.status }}</el-tag>
+                                        <span class="signature">签名：{{ template.signature }}</span>
+                                    </div>
+                                    <div class="card-content">
+                                        <div class="preview-area">
+                                            <div class="preview-title">{{ template.templateName }}</div>
+                                            <div class="preview-content" v-html="template.previewContent"></div>
+                                        </div>
+                                    </div>
+                                    <div class="card-footer">
+                                        <div class="template-info">
+                                            <div class="info-item">
+                                                <span class="label">模板ID：</span>
+                                                <span class="value">{{ template.templateId }}</span>
+                                            </div>
+                                            <div class="info-item">
+                                                <span class="label">模板用途：</span>
+                                                <el-tag size="mini" :type="template.templateUse === '商用' ? 'primary' : 'warning'">
+                                                    {{ template.templateUse }}
+                                                </el-tag>
+                                            </div>
+                                            <div class="info-item">
+                                                <span class="label">绑定域名：</span>
+                                                <span class="value">{{ template.domain || '-' }}</span>
+                                            </div>
+                                            <div class="info-item" v-if="template.status === '审核未通过' && template.auditOpinion">
+                                                <span class="label">审核意见：</span>
+                                                <span class="value error-text">{{ template.auditOpinion }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="card-actions">
+                                        <el-button type="text" size="small" @click="viewTemplate(template)">查看</el-button>
+                                        <el-button type="text" size="small" @click="editTemplate(template)" v-if="template.status === '待提交'">编辑</el-button>
+                                        <el-button type="text" size="small" @click="copyTemplate(template)">复制</el-button>
+                                        <el-button type="text" size="small" @click="deleteTemplate(template)" v-if="template.status !== '审核中'">删除</el-button>
+                                    </div>
+                                </div>
+                            </el-col>
+                        </el-row>
+                    </div>
+
+                    <!-- 分页 -->
+                    <div class="pagination-container">
+                        <el-pagination
+                            @size-change="handleSizeChange"
+                            @current-change="handleCurrentChange"
+                            :current-page="pageInfo.currentPage"
+                            :page-sizes="[10, 20, 50]"
+                            :page-size="pageInfo.pageSize"
+                            layout="total, sizes, prev, pager, next, jumper"
+                            :total="pageInfo.total">
+                        </el-pagination>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/vue@2.6.14/dist/vue.js"></script>
+    <script src="https://unpkg.com/element-ui@2.15.6/lib/index.js"></script>
+    <script>
+        new Vue({
+            el: '#app',
+            data() {
+                return {
+                    queryForm: {
+                        enterpriseName: '',
+                        templateName: '',
+                        templateId: '',
+                        templateStatus: '',
+                        templateType: '',
+                        domain: '',
+                        templateUse: ''
+                    },
+                    pageInfo: {
+                        currentPage: 1,
+                        pageSize: 10,
+                        total: 0
+                    },
+                    templateList: [
+                        {
+                            templateId: 'TPL202401010001',
+                            enterpriseName: '测试企业A',
+                            templateName: '会员通知模板',
+                            templateUse: '商用',
+                            status: '审核通过',
+                            signature: '【中国移动】',
+                            domain: 'example.com',
+                            templateType: 'static',
+                            previewContent: '您有一条新的会员通知，请点击查看详情。',
+                            auditOpinion: ''
+                        },
+                        {
+                            templateId: 'TPL202401010002',
+                            enterpriseName: '测试企业B',
+                            templateName: '营销推广模板',
+                            templateUse: '试商用',
+                            status: '审核中',
+                            signature: '【中国联通】',
+                            domain: 'promo.example.com',
+                            templateType: 'dynamic',
+                            previewContent: '尊敬的${userName}，您有一条专属优惠，点击查看。',
+                            auditOpinion: ''
+                        },
+                        {
+                            templateId: 'TPL202401010003',
+                            enterpriseName: '测试企业C',
+                            templateName: '验证码通知模板',
+                            templateUse: '商用',
+                            status: '审核未通过',
+                            signature: '【中国电信】',
+                            domain: 'verify.example.com',
+                            templateType: 'dynamic',
+                            previewContent: '您的验证码是：${code}，5分钟内有效。',
+                            auditOpinion: '模板内容不符合规范，请修改后重新提交。'
+                        },
+                        {
+                            templateId: 'TPL202401010004',
+                            enterpriseName: '测试企业A',
+                            templateName: '订单通知模板',
+                            templateUse: '商用',
+                            status: '待提交',
+                            signature: '【中国移动】',
+                            domain: 'order.example.com',
+                            templateType: 'dynamic',
+                            previewContent: '您的订单${orderId}已发货，点击查看物流信息。',
+                            auditOpinion: ''
+                        }
+                    ]
+                }
+            },
+            methods: {
+                getStatusType(status) {
+                    const statusMap = {
+                        '待提交': 'info',
+                        '审核中': 'warning',
+                        '审核通过': 'success',
+                        '审核未通过': 'danger'
+                    }
+                    return statusMap[status] || 'info'
+                },
+                addTemplate() {
+                    // 打开企业选择弹窗
+                    this.showEnterpriseDialog = true
+                },
+                viewTemplate(template) {
+                    // 跳转到查看页面
+                    window.location.href = `B01-3_查看模板.html?templateId=${template.templateId}`
+                },
+                editTemplate(template) {
+                    // 跳转到编辑页面
+                    window.location.href = `B01-2_后台编辑模板.html?templateId=${template.templateId}`
+                },
+                copyTemplate(template) {
+                    // 跳转到复制页面
+                    window.location.href = `B01-2_后台复制模板.html?templateId=${template.templateId}`
+                },
+                deleteTemplate(template) {
+                    this.$confirm(`确定要删除模板"${template.templateName}"吗？`, '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'warning'
+                    }).then(() => {
+                        this.$message.success('删除成功')
+                        // 删除逻辑
+                    }).catch(() => {})
+                },
+                handleSizeChange(val) {
+                    this.pageInfo.pageSize = val
+                    this.loadData()
+                },
+                handleCurrentChange(val) {
+                    this.pageInfo.currentPage = val
+                    this.loadData()
+                },
+                loadData() {
+                    // 模拟加载数据
+                    this.pageInfo.total = 4
+                }
+            },
+            mounted() {
+                this.loadData()
+            }
+        })
+    </script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!-- 这是一个导航模板文件，用于批量更新其他页面 -->
+
+<!--
+使用说明：
+1. 复制 <aside> 标签到 </aside> 的内容到每个HTML文件的 <body> 标签后
+2. 复制 <div class="main"> 开始到 </div> 结束的结构
+3. 根据当前页面调整：
+   - 面包屑中的页面名称
+   - 菜单项中的 active 类（当前页面对应的菜单项）
+4. 将原页面的 <div class="app-container"> 内容放到 <main class="app-main"> 中
+-->
+
+<aside class="sidebar">
+    <div class="sidebar-logo">阅信云</div>
+    <div class="sidebar-scroll">
+        <div class="menu-title"><span>短信</span><span>⌄</span></div>
+        <div class="menu-title"><span>管理</span><span>⌄</span></div>
+        <div class="menu-title"><span>消息</span><span>⌄</span></div>
+        <div class="menu-title"><span>记录</span></div>
+        <div class="menu-title"><span>套餐包</span></div>
+        <div class="menu-title"><span>设置</span><span>⌄</span></div>
+
+        <div class="menu-title"><span>5G消息</span><span>⌃</span></div>
+        <div class="menu-item child" onclick="location.href='5G-chatbot.html'">ChatBot管理</div>
+        <div class="menu-item child" onclick="location.href='5G-my-chatbot.html'">我的ChatBot</div>
+        <div class="menu-item child" onclick="location.href='5G-template.html'">模板管理</div>
+        <div class="menu-item child" onclick="location.href='5G-send.html'">发送模板</div>
+        <div class="menu-item child" onclick="location.href='5G-template-lib.html'">5G模版库</div>
+        <div class="menu-item child" onclick="location.href='5G-fallback.html'">回落模板库</div>
+
+        <div class="menu-title"><span>增值阅信</span><span>⌃</span></div>
+        <div class="menu-item child" onclick="location.href='P01-模板管理.html'">模板管理</div>
+        <div class="menu-item child" onclick="location.href='P02-域名申请.html'">域名申请</div>
+        <div class="menu-item child" onclick="location.href='P03-消息发送.html'">消息发送</div>
+        <div class="menu-item child" onclick="location.href='P04-发送记录.html'">发送记录</div>
+        <div class="menu-item child" onclick="location.href='P05-发送任务.html'">发送任务</div>
+        <div class="menu-title"><span>统计查询</span><span>⌃</span></div>
+        <div class="menu-item child" onclick="location.href='P06-1-发送统计.html'">发送统计</div>
+        <div class="menu-item child" onclick="location.href='P06-2-模板效果统计.html'">模板效果统计</div>
+
+        <div class="menu-title"><span>后台管理</span><span>⌃</span></div>
+        <div class="menu-item child" onclick="location.href='B03_域名管理.html'">域名管理</div>
+        <div class="menu-item child" onclick="location.href='B02-渠道管理.html'">渠道管理</div>
+        <div class="menu-item child" onclick="location.href='B03-域名编辑详情.html'">域名编辑</div>
+        <div class="menu-item child" onclick="location.href='B04-发送任务.html'">发送任务</div>
+        <div class="menu-item child" onclick="location.href='B05-发送记录.html'">发送记录</div>
+        <div class="menu-title"><span>后台统计</span><span>⌃</span></div>
+        <div class="menu-item child" onclick="location.href='B06-1-发送统计.html'">发送统计</div>
+        <div class="menu-item child" onclick="location.href='B06-2-模板效果统计.html'">模板效果统计</div>
+    </div>
+</aside>
+
+<div class="main">
+    <div class="navbar">
+        <span>学习帮助</span>
+        <span>18888888888</span>
+    </div>
+
+    <main class="app-main">
+        <div class="breadcrumb">首页 &gt; 增值阅信 &gt; 【当前页面名称】</div>
+
+        <!-- 这里放置原页面的 el-card 内容 -->
+    </main>
+</div>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    html,
+    body {
+        height: 100%;
+    }
+
+    body {
+        margin: 0;
+        font-family: "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+        color: #303133;
+        background: #f0f2f5;
+    }
+
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 180px;
+        background: #fff;
+        border-right: 1px solid #ebeef5;
+        z-index: 1001;
+        overflow: hidden;
+    }
+
+    .sidebar-logo {
+        height: 60px;
+        background: #1b1c1e;
+        display: flex;
+        align-items: center;
+        padding: 0 20px;
+        color: #4aa457;
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    .sidebar-scroll {
+        height: calc(100% - 60px);
+        overflow-y: auto;
+        padding: 8px 0;
+    }
+
+    .menu-title,
+    .menu-item {
+        height: 40px;
+        line-height: 40px;
+        padding: 0 20px;
+        font-size: 14px;
+        color: #373d41;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .menu-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .menu-item.child {
+        padding-left: 40px;
+    }
+
+    .menu-item:hover {
+        background: #f5f7fa;
+    }
+
+    .menu-item.active {
+        color: #409eff;
+        background: #f0f2f5;
+    }
+
+    .main {
+        margin-left: 180px;
+        min-height: 100vh;
+    }
+
+    .navbar {
+        height: 60px;
+        background: #1b1c1e;
+        box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        padding-right: 20px;
+        color: #fff;
+        font-size: 14px;
+        gap: 28px;
+    }
+
+    .app-main {
+        min-height: calc(100vh - 60px);
+        background: #f0f2f5;
+        padding: 20px;
+    }
+
+    .breadcrumb {
+        height: 20px;
+        line-height: 20px;
+        margin-bottom: 16px;
+        font-size: 14px;
+        color: #97a8be;
+    }
+</style>

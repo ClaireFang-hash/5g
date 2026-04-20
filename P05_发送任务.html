@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>发送任务 - 增值阅信</title>
+    <link rel="stylesheet" href="https://unpkg.com/element-ui@2.15.6/lib/theme-chalk/index.css">
+    <style>
+        :root {
+            --page-bg: #f5f7fb;
+            --panel-bg: #ffffff;
+            --line: #e7ebf3;
+            --text-main: #24344d;
+            --text-sub: #6b778c;
+            --brand: #409eff;
+            --brand-light: #edf5ff;
+            --shadow: 0 8px 24px rgba(31, 45, 61, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+            background: var(--page-bg);
+            color: var(--text-main);
+        }
+
+        .layout {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 232px;
+            background: linear-gradient(180deg, #fbfcff 0%, #f1f5fb 100%);
+            border-right: 1px solid var(--line);
+            padding: 18px 14px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-logo {
+            padding: 6px 10px 18px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #183153;
+        }
+
+        .menu-block + .menu-block {
+            margin-top: 12px;
+        }
+
+        .menu-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            font-size: 14px;
+            color: #56657d;
+        }
+
+        .menu-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .menu-item {
+            display: block;
+            margin: 4px 0;
+            padding: 10px 12px;
+            font-size: 14px;
+            color: #5f6c80;
+            border-radius: 10px;
+            text-decoration: none;
+        }
+
+        .menu-item.active {
+            background: var(--brand-light);
+            color: var(--brand);
+            font-weight: 600;
+        }
+
+        .menu-item.sub-item {
+            padding-left: 28px;
+        }
+
+        .menu-list ul {
+            list-style: none;
+            margin: 4px 0;
+            padding: 0;
+        }
+
+        .menu-list ul .menu-item {
+            font-size: 13px;
+            padding: 8px 12px 8px 32px;
+        }
+
+        .menu-list ul .menu-item.sub-item {
+            padding-left: 48px;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 24px;
+            padding: 0 24px;
+            background: rgba(255, 255, 255, 0.88);
+            border-bottom: 1px solid var(--line);
+            box-shadow: 0 4px 14px rgba(36, 52, 77, 0.04);
+            color: #52637a;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 18px 20px 24px;
+        }
+
+        .breadcrumb {
+            margin-bottom: 14px;
+            font-size: 13px;
+            color: #98a2b3;
+        }
+
+        .page-title-wrap {
+            margin-bottom: 16px;
+            padding: 4px 2px 0;
+        }
+
+        .page-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: #20314f;
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .search-panel {
+            padding: 18px 18px 4px;
+            margin-bottom: 16px;
+        }
+
+        .list-panel {
+            padding: 18px;
+        }
+
+        .pagination-container {
+            margin-top: 20px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .status-sending {
+            background: #e6f7ff;
+            color: #1890ff;
+        }
+
+        .status-completed {
+            background: #f6ffed;
+            color: #52c41a;
+        }
+
+        .status-cancelled {
+            background: #fff1f0;
+            color: #ff4d4f;
+        }
+
+        @media (max-width: 960px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .topbar {
+                justify-content: space-between;
+                padding: 0 16px;
+            }
+
+            .content {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="layout">
+            <aside class="sidebar">
+                <div class="sidebar-logo">阅信云 · 客户端</div>
+
+                <!-- 客户端模块 -->
+                <div class="menu-block">
+                    <div class="menu-title">
+                        <span>客户端</span>
+                        <i class="el-icon-arrow-down"></i>
+                    </div>
+                    <ul class="menu-list">
+                        <li>
+                            <span class="menu-item">增值阅信</span>
+                            <ul class="menu-list">
+                                <li><a class="menu-item" href="P01_模板管理.html">模板管理</a></li>
+                                <li><a class="menu-item" href="P03_消息发送.html">消息发送</a></li>
+                                <li><a class="menu-item" href="P04_发送记录.html">发送记录</a></li>
+                                <li><a class="menu-item active" href="P05_发送任务.html">发送任务</a></li>
+                                <li>
+                                    <span class="menu-item">统计查询</span>
+                                    <ul class="menu-list">
+                                        <li><a class="menu-item sub-item" href="P06-1_发送统计.html">发送统计</a></li>
+                                        <li><a class="menu-item sub-item" href="P06-2_增值阅信模板效果统计.html">模板效果统计</a></li>
+                                    </ul>
+                                </li>
+                                <li><a class="menu-item" href="P02_域名申请.html">域名申请</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 管理后台模块 -->
+                <div class="menu-block">
+                    <div class="menu-title">
+                        <span>管理后台</span>
+                        <i class="el-icon-arrow-down"></i>
+                    </div>
+                    <ul class="menu-list">
+                        <li><a class="menu-item" href="B01_增值阅信模板管理.html">增值阅信模板管理</a></li>
+                        <li><a class="menu-item" href="B02_渠道管理.html">渠道管理</a></li>
+                        <li><a class="menu-item" href="B03_域名管理.html">域名管理</a></li>
+                        <li><a class="menu-item" href="B04_发送任务.html">发送任务</a></li>
+                        <li><a class="menu-item" href="B05_发送记录.html">发送记录</a></li>
+                        <li>
+                            <span class="menu-item">后台统计</span>
+                            <ul class="menu-list">
+                                <li><a class="menu-item sub-item" href="B06-1_发送统计.html">发送统计</a></li>
+                                <li><a class="menu-item sub-item" href="B06-2_增值阅信模板效果统计.html">模板效果统计</a></li>
+                            </ul>
+                        </li>
+                        <li><a class="menu-item" href="B07_短链生成明细.html">短链生成明细</a></li>
+                    </ul>
+                </div>
+            </aside>
+
+            <main class="main">
+                <div class="topbar">
+                    <span>学习帮助</span>
+                    <span>18888888888</span>
+                </div>
+                <div class="content">
+                    <div class="breadcrumb">首页 / 增值阅信 / 发送任务</div>
+
+                    <div class="page-title-wrap">
+                        <h1 class="page-title">发送任务</h1>
+                    </div>
+
+                    <section class="panel search-panel">
+                        <el-form :inline="true" :model="query" size="small">
+                            <el-row :gutter="24">
+                                <el-col :md="6" :sm="12" :xs="24">
+                                    <el-form-item label="任务ID">
+                                        <el-input v-model.trim="query.taskId" placeholder="请输入任务ID" clearable></el-input>
+                                    </el-form-item>
+                                </el-col>
+                                <el-col :md="6" :sm="12" :xs="24">
+                                    <el-form-item label="发送状态">
+                                        <el-select v-model="query.status" placeholder="请选择" clearable style="width: 100%;">
+                                            <el-option label="全部" value=""></el-option>
+                                            <el-option label="发送中" value="sending"></el-option>
+                                            <el-option label="已完成" value="completed"></el-option>
+                                            <el-option label="已撤销" value="cancelled"></el-option>
+                                        </el-select>
+                                    </el-form-item>
+                                </el-col>
+                                <el-col :md="6" :sm="12" :xs="24">
+                                    <el-form-item label="模板名称">
+                                        <el-input v-model.trim="query.templateName" placeholder="请输入模板名称" clearable></el-input>
+                                    </el-form-item>
+                                </el-col>
+                                <el-col :md="6" :sm="12" :xs="24">
+                                    <el-form-item label="任务类型">
+                                        <el-select v-model="query.taskType" placeholder="请选择" clearable style="width: 100%;">
+                                            <el-option label="全部" value=""></el-option>
+                                            <el-option label="即时发送" value="immediate"></el-option>
+                                            <el-option label="定时发送" value="scheduled"></el-option>
+                                        </el-select>
+                                    </el-form-item>
+                                </el-col>
+                            </el-row>
+                            <el-row :gutter="24">
+                                <el-col :md="6" :sm="12" :xs="24">
+                                    <el-form-item label="用户">
+                                        <el-select v-model="query.userId" placeholder="请选择" clearable style="width: 100%;">
+                                            <el-option label="全部" value=""></el-option>
+                                            <el-option label="用户A" value="user1"></el-option>
+                                            <el-option label="用户B" value="user2"></el-option>
+                                        </el-select>
+                                    </el-form-item>
+                                </el-col>
+                                <el-col :md="6" :sm="12" :xs="24">
+                                    <el-form-item label="账号">
+                                        <el-select v-model="query.accountId" placeholder="请选择" clearable style="width: 100%;">
+                                            <el-option label="全部" value=""></el-option>
+                                            <el-option label="账号1" value="account1"></el-option>
+                                            <el-option label="账号2" value="account2"></el-option>
+                                        </el-select>
+                                    </el-form-item>
+                                </el-col>
+                                <el-col :md="12" :sm="12" :xs="24" style="display: flex; justify-content: flex-end; align-items: center;">
+                                    <el-button type="primary" icon="el-icon-search" @click="handleSearch">查询</el-button>
+                                    <el-button icon="el-icon-refresh-left" @click="handleReset">重置</el-button>
+                                </el-col>
+                            </el-row>
+                            <el-row :gutter="24">
+                                <el-col :md="12" :sm="12" :xs="24">
+                                    <el-form-item label="提交时间">
+                                        <el-date-picker
+                                            v-model="query.submitTime"
+                                            type="datetimerange"
+                                            range-separator="至"
+                                            start-placeholder="开始日期"
+                                            end-placeholder="结束日期"
+                                            style="width: 100%;">
+                                        </el-date-picker>
+                                    </el-form-item>
+                                </el-col>
+                            </el-row>
+                        </el-form>
+                    </section>
+
+                    <section class="panel list-panel">
+                        <el-table v-loading="loading" border :data="tableData" fit highlight-current-row style="width: 100%;">
+                            <el-table-column label="任务ID" width="180" prop="taskId"></el-table-column>
+                            <el-table-column label="账号" width="100" prop="accountName"></el-table-column>
+                            <el-table-column label="号码数量" width="100" prop="numberCount" align="right"></el-table-column>
+                            <el-table-column label="模板名称" width="200" prop="templateName" show-overflow-tooltip></el-table-column>
+                            <el-table-column label="发送内容" width="150" prop="content">
+                                <template slot-scope="scope">
+                                    <el-button type="text" size="small" @click="handlePreview(scope.row)">
+                                        预览内容
+                                    </el-button>
+                                </template>
+                            </el-table-column>
+                            <el-table-column label="任务类型" width="100" prop="taskType">
+                                <template slot-scope="scope">
+                                    <el-tag size="small" :type="scope.row.taskType === '即时发送' ? 'primary' : 'warning'">
+                                        {{ scope.row.taskType }}
+                                    </el-tag>
+                                </template>
+                            </el-table-column>
+                            <el-table-column label="发送状态" width="100" prop="status">
+                                <template slot-scope="scope">
+                                    <span class="status-badge" :class="getStatusClass(scope.row.status)">
+                                        {{ scope.row.status }}
+                                    </span>
+                                </template>
+                            </el-table-column>
+                            <el-table-column label="提交时间" width="160" prop="submitTime"></el-table-column>
+                            <el-table-column label="定时时间" width="160" prop="scheduledTime">
+                                <template slot-scope="scope">
+                                    {{ scope.row.scheduledTime || '-' }}
+                                </template>
+                            </el-table-column>
+                            <el-table-column label="取消时间" width="160" prop="cancelTime">
+                                <template slot-scope="scope">
+                                    {{ scope.row.cancelTime || '-' }}
+                                </template>
+                            </el-table-column>
+                            <el-table-column label="操作" width="200" fixed="right">
+                                <template slot-scope="scope">
+                                    <el-button type="text" size="small" @click="handleDetail(scope.row)">详情</el-button>
+                                    <el-button type="text" size="small" @click="handleCancel(scope.row)" v-if="scope.row.canCancel">撤销</el-button>
+                                    <el-button type="text" size="small" @click="handleResend(scope.row)" v-if="scope.row.canResend">重发</el-button>
+                                </template>
+                            </el-table-column>
+                        </el-table>
+
+                        <div class="pagination-container">
+                            <el-pagination
+                                background
+                                layout="total, prev, pager, next"
+                                :total="total"
+                                :page-size="pageSize"
+                                :current-page="currentPage">
+                            </el-pagination>
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </div>
+
+        <!-- 发送内容预览弹窗 -->
+        <el-dialog
+            title="发送内容预览"
+            :visible.sync="previewDialogVisible"
+            width="700px">
+            <div v-if="currentRow">
+                <div style="margin-bottom: 16px;">
+                    <div style="font-size: 14px; font-weight: bold; color: #303133; margin-bottom: 12px;">增值阅信模板</div>
+                    <div style="background: #f5f7fa; padding: 16px; border-radius: 8px; line-height: 1.6;">
+                        {{ currentRow.templateContent || '暂无内容' }}
+                    </div>
+                </div>
+                <div style="margin-bottom: 16px;">
+                    <div style="font-size: 14px; font-weight: bold; color: #303133; margin-bottom: 12px;">短信回落模板</div>
+                    <div style="background: #f5f7fa; padding: 16px; border-radius: 8px; line-height: 1.6;">
+                        {{ currentRow.smsFallbackContent || '暂无内容' }}
+                    </div>
+                </div>
+            </div>
+            <div slot="footer" style="display: flex; justify-content: flex-end; gap: 10px;">
+                <el-button size="small" @click="previewDialogVisible = false">关闭</el-button>
+            </div>
+        </el-dialog>
+    </div>
+
+    <script src="https://unpkg.com/vue@2.6.14/dist/vue.js"></script>
+    <script src="https://unpkg.com/element-ui@2.15.6/lib/index.js"></script>
+    <script>
+        new Vue({
+            el: '#app',
+            data() {
+                return {
+                    loading: false,
+                    query: {
+                        taskId: '',
+                        status: '',
+                        templateName: '',
+                        taskType: '',
+                        userId: '',
+                        accountId: '',
+                        submitTime: null
+                    },
+                    tableData: [
+                        {
+                            taskId: 'TASK20250420001',
+                            accountName: '账号1',
+                            numberCount: 1000,
+                            templateName: '营销活动推广模板',
+                            templateContent: '尊敬的客户，限时优惠活动正在进行中！点击下方链接立即参与：[活动链接]',
+                            smsFallbackContent: '尊敬的客户，限时优惠活动正在进行中！回复1参与',
+                            taskType: '即时发送',
+                            status: '发送中',
+                            submitTime: '2025-04-20 10:30:00',
+                            scheduledTime: null,
+                            cancelTime: null,
+                            canCancel: false,
+                            canResend: false
+                        },
+                        {
+                            taskId: 'TASK20250419001',
+                            accountName: '账号2',
+                            numberCount: 500,
+                            templateName: '订单通知模板',
+                            templateContent: '您的订单已发货，点击查看物流信息：[物流链接]',
+                            smsFallbackContent: '您的订单已发货，物流单号：123456',
+                            taskType: '定时发送',
+                            status: '已完成',
+                            submitTime: '2025-04-19 15:20:00',
+                            scheduledTime: '2025-04-19 16:00:00',
+                            cancelTime: null,
+                            canCancel: false,
+                            canResend: true
+                        },
+                        {
+                            taskId: 'TASK20250418001',
+                            accountName: '账号1',
+                            numberCount: 800,
+                            templateName: '系统升级通知模板',
+                            templateContent: '系统将于今晚进行升级，点击查看详情：[详情链接]',
+                            smsFallbackContent: '系统将于今晚22:00-24:00进行升级，敬请谅解',
+                            taskType: '即时发送',
+                            status: '已完成',
+                            submitTime: '2025-04-18 09:15:00',
+                            scheduledTime: null,
+                            cancelTime: null,
+                            canCancel: false,
+                            canResend: false
+                        },
+                        {
+                            taskId: 'TASK20250417001',
+                            accountName: '账号2',
+                            numberCount: 300,
+                            templateName: '会员积分通知模板',
+                            templateContent: '您有新的积分到账，点击查看：[积分详情]',
+                            smsFallbackContent: '您有新的积分到账，当前积分：1000分',
+                            taskType: '定时发送',
+                            status: '已撤销',
+                            submitTime: '2025-04-17 14:10:00',
+                            scheduledTime: '2025-04-17 18:00:00',
+                            cancelTime: '2025-04-17 16:30:00',
+                            canCancel: false,
+                            canResend: false
+                        }
+                    ],
+                    total: 4,
+                    pageSize: 20,
+                    currentPage: 1,
+                    previewDialogVisible: false,
+                    currentRow: null
+                };
+            },
+            methods: {
+                getStatusClass(status) {
+                    const statusMap = {
+                        '发送中': 'status-sending',
+                        '已完成': 'status-completed',
+                        '已撤销': 'status-cancelled'
+                    };
+                    return statusMap[status] || '';
+                },
+                handleSearch() {
+                    this.loading = true;
+                    setTimeout(() => {
+                        this.loading = false;
+                        this.$message.success('查询成功');
+                    }, 500);
+                },
+                handleReset() {
+                    this.query = {
+                        taskId: '',
+                        status: '',
+                        templateName: '',
+                        taskType: '',
+                        userId: '',
+                        accountId: '',
+                        submitTime: null
+                    };
+                    this.$message.info('已重置筛选条件');
+                },
+                handleDetail(row) {
+                    window.location.href = 'P05-1_任务详情.html?taskId=' + row.taskId;
+                },
+                handlePreview(row) {
+                    this.currentRow = row;
+                    this.previewDialogVisible = true;
+                },
+                handleCancel(row) {
+                    this.$confirm('确认撤销该定时任务吗？撤销后将不再发送。', '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'warning'
+                    }).then(() => {
+                        this.$message.success('撤销成功');
+                        // 实际开发中需要调用API并刷新列表
+                    }).catch(() => {});
+                },
+                handleResend(row) {
+                    this.$confirm('确认重发失败号码吗？将只重发失败的号码。', '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'warning'
+                    }).then(() => {
+                        this.$message.success('重发任务已创建');
+                        // 实际开发中需要调用API并刷新列表
+                    }).catch(() => {});
+                }
+            }
+        });
+    </script>
+</body>
+</html>
